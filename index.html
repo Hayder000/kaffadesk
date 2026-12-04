@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8FAFC" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0D1117" />
+    <meta
+      name="description"
+      content="KaffaDesk (كفّة ديسك) — Bilingual Arabic and English invoicing and cash-flow management workspace for small businesses in Jordan (demo mode)."
+    />
+    <title>كفّة ديسك | KaffaDesk — الفوترة والتدفق النقدي</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      (function () {
+        try {
+          var locale = localStorage.getItem('kaffadesk_locale');
+          if (locale === 'en' || locale === 'ar') {
+            document.documentElement.lang = locale;
+            document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
+          }
+          var rawPrefs = localStorage.getItem('kaffadesk_app_v1');
+          var theme = 'system';
+          if (rawPrefs) {
+            var parsed = JSON.parse(rawPrefs);
+            if (parsed && parsed.state && parsed.state.theme) {
+              theme = parsed.state.theme;
+            }
+          }
+          var prefersDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = theme === 'dark' || (theme === 'system' && prefersDark);
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark';
+          } else {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.style.colorScheme = 'light';
+          }
+        } catch (_e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

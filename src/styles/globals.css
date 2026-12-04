@@ -1,0 +1,205 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1f5f9;
+  --border-default: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --accent-primary: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-foreground: #ffffff;
+  --accent-soft: #eff6ff;
+  --demo-banner-bg: #fef3c7;
+  --demo-banner-border: #fde68a;
+  --demo-banner-text: #78350f;
+  --danger-bg: #fef2f2;
+  --danger-border: #fecaca;
+  --danger-text: #b91c1c;
+  --success-bg: #ecfdf5;
+  --success-border: #a7f3d0;
+  --success-text: #047857;
+  --chart-revenue: #0284c7;
+  --chart-expense: #c2410c;
+  --chart-net: #6d28d9;
+  --chart-grid: #e2e8f0;
+  --chart-aging-1: #0284c7;
+  --chart-aging-2: #0f766e;
+  --chart-aging-3: #b45309;
+  --chart-aging-4: #c2410c;
+  --chart-aging-5: #b91c1c;
+}
+
+.dark {
+  --bg-canvas: #0d1117;
+  --bg-surface: #151b23;
+  --bg-subtle: #1c2430;
+  --border-default: #283242;
+  --border-strong: #374151;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #94a3b8;
+  --accent-primary: #3b82f6;
+  --accent-hover: #2563eb;
+  --accent-foreground: #ffffff;
+  --accent-soft: #172554;
+  --demo-banner-bg: #29200b;
+  --demo-banner-border: #78350f;
+  --demo-banner-text: #fde68a;
+  --danger-bg: #2c1215;
+  --danger-border: #7f1d1d;
+  --danger-text: #fca5a5;
+  --success-bg: #0c261d;
+  --success-border: #065f46;
+  --success-text: #6ee7b7;
+  --chart-revenue: #38bdf8;
+  --chart-expense: #fb923c;
+  --chart-net: #a78bfa;
+  --chart-grid: #283242;
+  --chart-aging-1: #38bdf8;
+  --chart-aging-2: #2dd4bf;
+  --chart-aging-3: #fbbf24;
+  --chart-aging-4: #fb923c;
+  --chart-aging-5: #f87171;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family:
+      'Inter Variable',
+      'Noto Sans Arabic Variable',
+      ui-sans-serif,
+      system-ui,
+      -apple-system,
+      sans-serif;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  html[dir='rtl'] {
+    font-family:
+      'Noto Sans Arabic Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+    line-height: 1.65;
+  }
+
+  html[dir='rtl'] h1,
+  html[dir='rtl'] h2,
+  html[dir='rtl'] h3,
+  html[dir='rtl'] h4 {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100svh;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-tap-highlight-color: rgba(29, 78, 216, 0.14);
+  }
+
+  @media (pointer: fine) {
+    html {
+      overscroll-behavior: none;
+    }
+  }
+
+  button,
+  a,
+  [role='button'],
+  summary {
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+
+  :target,
+  :focus {
+    scroll-margin-top: 84px;
+    scroll-margin-bottom: 72px;
+  }
+
+  select {
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+  }
+
+  @media (max-width: 767px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
+}
+
+.font-mono-code {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.num-tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings:
+    'tnum' 1,
+    'cv05' 1;
+}
+
+@media (pointer: coarse) {
+  .touch-target,
+  button:not([data-dense-ignore='true']),
+  a[data-nav-item='true'],
+  [role='tab'] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    min-height: auto !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-sheet {
+    display: block !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+}

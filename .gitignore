@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Environment & local secrets
+.env
+.env*.local
+cloudflare.txt
+*.local.txt
+
+
+# Testing artifacts
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# OS & editor
+.DS_Store
+Thumbs.db

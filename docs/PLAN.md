@@ -388,7 +388,7 @@ Project4/
 - **Verification:** `pnpm lint && pnpm typecheck && pnpm build`
 
 ### Milestone 2: App Shell, Auth/Role Flow, Command Palette & Dashboard
-- [ ] **Scope:**
+- [x] **Scope:**
   - Set up TanStack Router with code-split routes, `beforeLoad` auth/RBAC checks, and TanStack Query provider.
   - Build `/login` (visible demo credentials, role picker `owner`/`accountant`/`viewer`, `react-hook-form` + `zod`, language & theme toggles).
   - Build `AppShell` (desktop sidebar, mobile slide-over drawer, mobile safe-area bottom nav, top bar with language/theme/role/error-simulator controls, persistent Demo Mode banner, footer with `made by: Hayderov` / `المصمم و المطور: حيدروف`).

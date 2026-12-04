@@ -399,7 +399,7 @@ Project4/
 - **Verification:** `pnpm lint && pnpm typecheck && pnpm build`
 
 ### Milestone 3: Invoices Table, Optimistic Detail/Create/Edit & Printable Tax Invoice
-- [ ] **Scope:**
+- [x] **Scope:**
   - Build `/invoices` with TanStack Table synced to URL search params (`q`, `status`, `customerId`, `dateFrom`, `dateTo`, `sortBy`, `sortDir`, `page`, `pageSize`), column visibility menu, row selection + RBAC-aware bulk actions, UTF-8 BOM CSV export, mobile card layout (`< md`), and sticky first-column tablet layout (`md–lg`).
   - Build `/invoices/$invoiceId`, `/invoices/new`, and `/invoices/$invoiceId/edit` using `react-hook-form` (`useFieldArray`) + `zod`, live JOD subtotal/tax/total computation, **optimistic updates with accessible Undo toast**, and `@media print` bilingual **Printable Invoice View** (with Demo-only watermark/QR badge).
   - Ensure loading skeletons, empty states, and error/retry states on every invoices view.

@@ -410,7 +410,7 @@ Project4/
 - **Verification:** `pnpm lint && pnpm typecheck && pnpm build`
 
 ### Milestone 4: Customers, Reports, Settings & Full RBAC Polish
-- [ ] **Scope:**
+- [x] **Scope:**
   - Build `/customers` and `/customers/$customerId` (40 Jordanian SMEs, search/sort, add/edit customer dialog, balance breakdown, WhatsApp `wa.me` follow-up link, customer invoice table).
   - Build `/reports` (date-range + monthly/quarterly grouping, lazy-loaded Recharts Cash Flow, Expenses by Category, Status Distribution, Top Customers table, CSV export, print summary).
   - Build `/settings` (profile, language, theme Light/Dark/System, default tax rate, notifications, Demo Fault Injection toggle, Reset Demo Data modal) with full RBAC enforcement (`accountant` locked out of company/tax settings, `viewer` read-only).

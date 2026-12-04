@@ -140,7 +140,7 @@ export function LoginPage({ redirectTo }: { redirectTo?: string }) {
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
                 <div className="space-y-1.5">
                   <Label htmlFor="login-email">{t('auth.emailLabel')}</Label>
-                  <div className="relative">
+                  <div dir="ltr" className="relative">
                     <Mail
                       className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
                       aria-hidden="true"
@@ -152,7 +152,7 @@ export function LoginPage({ redirectTo }: { redirectTo?: string }) {
                       autoComplete="username"
                       spellCheck={false}
                       placeholder={t('auth.emailPlaceholder')}
-                      className="ps-9 text-start"
+                      className="ps-9 text-left"
                       aria-invalid={Boolean(errors.email)}
                       {...register('email')}
                     />
@@ -166,7 +166,7 @@ export function LoginPage({ redirectTo }: { redirectTo?: string }) {
 
                 <div className="space-y-1.5">
                   <Label htmlFor="login-password">{t('auth.passwordLabel')}</Label>
-                  <div className="relative">
+                  <div dir="ltr" className="relative">
                     <Lock
                       className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
                       aria-hidden="true"
@@ -177,7 +177,7 @@ export function LoginPage({ redirectTo }: { redirectTo?: string }) {
                       dir="ltr"
                       autoComplete="current-password"
                       placeholder={t('auth.passwordPlaceholder')}
-                      className="ps-9 pe-10 text-start"
+                      className="ps-9 pe-12 text-left"
                       aria-invalid={Boolean(errors.password)}
                       {...register('password')}
                     />
@@ -185,7 +185,7 @@ export function LoginPage({ redirectTo }: { redirectTo?: string }) {
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
                       aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
-                      className="absolute end-1 top-1/2 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+                      className="absolute end-0.5 top-1/2 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
                     >
                       {showPassword ? (
                         <EyeOff className="h-4 w-4" aria-hidden="true" />

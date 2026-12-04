@@ -157,11 +157,17 @@
 
 @media (pointer: coarse) {
   .touch-target,
-  button:not([data-dense-ignore='true']),
-  a[data-nav-item='true'],
+  button:not(.sr-only),
+  a:not(.sr-only),
+  [role='button']:not(.sr-only),
   [role='tab'] {
     min-height: 44px;
     min-width: 44px;
+  }
+
+  a:not(.sr-only):not(.flex):not(.grid):not(.block) {
+    display: inline-flex;
+    align-items: center;
   }
 }
 

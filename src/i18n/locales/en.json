@@ -127,7 +127,9 @@
       "customer_created": "Added customer {{label}}"
     },
     "quickNewInvoice": "New invoice",
-    "viewAllInvoices": "View all invoices"
+    "viewAllInvoices": "View all invoices",
+    "chartClickHint": "Click any bar to filter matching invoices",
+    "cashFlowClickHint": "Click revenue bars for paid invoices, or expense bars for the ledger"
   },
   "invoices": {
     "title": "Invoices",
@@ -170,7 +172,12 @@
     "toastUpdated": "Updated {{count}} invoice(s).",
     "toastExported": "Exported {{count}} invoices to CSV.",
     "emptyTitle": "No invoices match your filters",
-    "emptyAction": "Reset filters"
+    "emptyAction": "Reset filters",
+    "activeAgingChip": "Aging: {{bucket}}",
+    "activeDateRangeChip": "{{basis}}: {{from}} – {{to}}",
+    "dateBasisPaid": "Paid",
+    "dateBasisIssue": "Issued",
+    "removeFilter": "Remove filter"
   },
   "invoiceForm": {
     "createTitle": "Create Invoice",
@@ -288,6 +295,7 @@
     "statusChartTitle": "Invoices by Status",
     "topCustomersTitle": "Top Customers by Billed Volume",
     "exportReport": "Export CSV report",
+    "chartClickHint": "Click any bar to drill into matching records",
     "categories": {
       "salaries": "Salaries & Social Security",
       "rent_utilities": "Rent & Utilities",
@@ -358,5 +366,21 @@
     "credit": "made by: Hayderov",
     "demoSupport": "Demo support",
     "whatsappLabel": "WhatsApp Demo"
+  },
+  "expenses": {
+    "drawerTitle": "Expense Ledger",
+    "categorySubtitle": "Operating expenses in {{category}}",
+    "periodSubtitle": "Operating expenses for {{period}}",
+    "allSubtitle": "Recorded operating expenses in the selected period",
+    "totalExpenses": "Total Filtered Expenses",
+    "entriesCount": "{{count}} entries",
+    "vendor": "Vendor",
+    "reference": "Reference",
+    "date": "Date",
+    "category": "Category",
+    "amount": "Amount (JOD)",
+    "exportCsv": "Export CSV",
+    "emptyTitle": "No expense entries found",
+    "emptyDesc": "No operating expenses match the selected category or date window."
   }
 }

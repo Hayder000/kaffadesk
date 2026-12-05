@@ -3,6 +3,7 @@ import { computeInvoiceTotals, computeLineTotalFils } from '@/lib/format';
 import { useAppStore } from '@/stores/app-store';
 import type {
   ActivityEvent,
+  AgingBucketKey,
   AgingBucketPoint,
   CashFlowPoint,
   CompanySettings,
@@ -12,6 +13,7 @@ import type {
   DateRangePreset,
   DemoDatabase,
   EnrichedInvoice,
+  Expense,
   ExpenseBreakdownPoint,
   ExpenseCategory,
   Invoice,
@@ -109,18 +111,34 @@ function enrichInvoices(invoices: Invoice[], customers: Customer[]): EnrichedInv
   });
 }
 
+function getAgingBucket(dueDate: string): AgingBucketKey {
+  const late = diffDays(dueDate, DEMO_TODAY);
+  if (late <= 0) return 'current';
+  if (late <= 30) return 'days_1_30';
+  if (late <= 60) return 'days_31_60';
+  if (late <= 90) return 'days_61_90';
+  return 'days_90_plus';
+}
+
 function filterInvoicesList(list: EnrichedInvoice[], query: InvoiceListQuery): EnrichedInvoice[] {
   const search = query.q?.trim().toLowerCase() ?? '';
   const status = query.status ?? 'all';
+  const aging = query.aging;
   const customerId = query.customerId?.trim() ?? '';
   const dateFrom = query.dateFrom?.trim() ?? '';
   const dateTo = query.dateTo?.trim() ?? '';
+  const dateBasis = query.dateBasis ?? 'issue';
 
   return list.filter((inv) => {
     if (status !== 'all' && inv.status !== status) return false;
+    if (aging) {
+      if (inv.status !== 'sent' && inv.status !== 'overdue') return false;
+      if (getAgingBucket(inv.dueDate) !== aging) return false;
+    }
     if (customerId && inv.customerId !== customerId) return false;
-    if (dateFrom && inv.issueDate < dateFrom) return false;
-    if (dateTo && inv.issueDate > dateTo) return false;
+    const targetDate = dateBasis === 'paid' ? (inv.paidDate ?? inv.issueDate) : inv.issueDate;
+    if (dateFrom && targetDate < dateFrom) return false;
+    if (dateTo && targetDate > dateTo) return false;
     if (search) {
       const hay =
         `${inv.invoiceNumber} ${inv.customerNameAr} ${inv.customerNameEn} ${inv.customerCode}`.toLowerCase();
@@ -892,6 +910,27 @@ export const mockApi = {
   async getSettings(): Promise<CompanySettings> {
     await simulateNetwork();
     return readDb().settings;
+  },
+
+  async listExpenses(query: {
+    range?: DateRangePreset;
+    category?: ExpenseCategory;
+    dateFrom?: string;
+    dateTo?: string;
+  }): Promise<Expense[]> {
+    await simulateNetwork();
+    const db = readDb();
+    const minDate = query.range ? rangeStartDate(query.range) : '2026-01-01';
+    const from = query.dateFrom && query.dateFrom > minDate ? query.dateFrom : minDate;
+    const to = query.dateTo ?? DEMO_TODAY;
+
+    return db.expenses
+      .filter((e) => {
+        if (query.category && e.category !== query.category) return false;
+        if (e.date < from || e.date > to) return false;
+        return true;
+      })
+      .sort((a, b) => b.date.localeCompare(a.date));
   },
 
   async updateSettings(next: CompanySettings): Promise<CompanySettings> {

@@ -15,9 +15,14 @@ import { useAppStore } from '@/stores/app-store';
 export const invoicesSearchSchema = z.object({
   q: z.string().optional().catch(undefined),
   status: z.enum(['all', 'draft', 'sent', 'paid', 'overdue', 'cancelled']).optional().catch('all'),
+  aging: z
+    .enum(['current', 'days_1_30', 'days_31_60', 'days_61_90', 'days_90_plus'])
+    .optional()
+    .catch(undefined),
   customerId: z.string().optional().catch(undefined),
   dateFrom: z.string().optional().catch(undefined),
   dateTo: z.string().optional().catch(undefined),
+  dateBasis: z.enum(['issue', 'paid']).optional().catch(undefined),
   sortBy: z
     .enum(['invoiceNumber', 'customer', 'issueDate', 'dueDate', 'totalFils', 'status'])
     .optional()

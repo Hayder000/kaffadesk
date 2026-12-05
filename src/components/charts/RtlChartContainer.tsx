@@ -6,10 +6,12 @@ import type { Locale } from '@/types/domain';
 export function RtlChartContainer({
   heightClass = 'h-64 sm:h-72',
   legend,
+  footer,
   children,
 }: {
   heightClass?: string;
   legend?: React.ReactNode;
+  footer?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
@@ -19,6 +21,34 @@ export function RtlChartContainer({
       ) : null}
       <div dir="ltr" className={`w-full min-w-0 ${heightClass}`}>
         {children}
+      </div>
+      {footer ?? null}
+    </div>
+  );
+}
+
+export interface ChartDrillItem {
+  key: string;
+  label: string;
+  onSelect: () => void;
+}
+
+export function ChartDrillFooter({
+  hint,
+  items,
+}: {
+  hint: string;
+  items: ReadonlyArray<ChartDrillItem>;
+}) {
+  return (
+    <div className="flex flex-col gap-1">
+      <p className="text-[11px] text-[var(--text-muted)]">{hint}</p>
+      <div className="sr-only">
+        {items.map((item) => (
+          <button key={item.key} type="button" className="sr-only" onClick={item.onSelect}>
+            {item.label}
+          </button>
+        ))}
       </div>
     </div>
   );
@@ -45,11 +75,13 @@ export function JodChartTooltip({
   payload,
   label,
   formatLabel,
+  hint,
 }: {
   active?: boolean;
   payload?: ReadonlyArray<ChartTooltipItem>;
   label?: string | number;
   formatLabel?: (label: string) => string;
+  hint?: string;
 }) {
   const { t, i18n } = useTranslation();
   const locale: Locale = i18n.language === 'en' ? 'en' : 'ar';
@@ -102,6 +134,11 @@ export function JodChartTooltip({
           );
         })}
       </div>
+      {hint ? (
+        <p className="mt-1.5 border-t border-[var(--border-default)] pt-1.5 text-[10.5px] text-[var(--text-muted)]">
+          {hint}
+        </p>
+      ) : null}
     </div>
   );
 }

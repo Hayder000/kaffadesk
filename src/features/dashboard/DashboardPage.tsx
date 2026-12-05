@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -20,6 +20,11 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import {
+  ExpenseLedgerSheet,
+  type ExpenseLedgerFilter,
+} from '@/features/expenses/ExpenseLedgerSheet';
+import { buildCashFlowDrillTarget } from '@/lib/date-ranges';
 import { formatDate, formatNumber } from '@/lib/format';
 import { useDashboardQuery } from '@/lib/mock-api/queries';
 import { getPermissions } from '@/lib/permissions';
@@ -48,11 +53,22 @@ export function DashboardPage() {
   const { t, i18n } = useTranslation();
   const locale: Locale = i18n.language === 'en' ? 'en' : 'ar';
   const isRtl = locale === 'ar';
+  const navigate = useNavigate();
   const user = useAppStore((s) => s.user);
   const permissions = getPermissions(user?.role);
 
   const [range, setRange] = useState<DateRangePreset>('12m');
+  const [expenseFilter, setExpenseFilter] = useState<ExpenseLedgerFilter | null>(null);
   const query = useDashboardQuery(range);
+
+  const handleCashFlowSelect = (period: string, series: 'revenue' | 'expenses') => {
+    const target = buildCashFlowDrillTarget(period, series);
+    if (target.kind === 'invoices') {
+      void navigate({ to: '/invoices', search: target.search });
+      return;
+    }
+    setExpenseFilter(target.filter);
+  };
 
   return (
     <div className="space-y-5">
@@ -108,11 +124,11 @@ export function DashboardPage() {
       ) : query.isError || !query.data ? (
         <ErrorState onRetry={() => void query.refetch()} isRetrying={query.isFetching} />
       ) : (
-        <>
+        <div className="kd-content-enter space-y-5">
           {/* KPI Grid */}
           <section
             aria-label={t('dashboard.title')}
-            className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+            className="kd-stagger grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
           >
             {/* Revenue */}
             <Card>
@@ -278,7 +294,7 @@ export function DashboardPage() {
               </CardHeader>
               <CardContent>
                 <Suspense fallback={<Skeleton aria-busy="true" className="h-72 w-full" />}>
-                  <CashFlowChart data={query.data.cashFlow} />
+                  <CashFlowChart data={query.data.cashFlow} onSelectPeriod={handleCashFlowSelect} />
                 </Suspense>
               </CardContent>
             </Card>
@@ -290,7 +306,15 @@ export function DashboardPage() {
               </CardHeader>
               <CardContent>
                 <Suspense fallback={<Skeleton aria-busy="true" className="h-72 w-full" />}>
-                  <AgingChart data={query.data.aging} />
+                  <AgingChart
+                    data={query.data.aging}
+                    onSelectBucket={(bucket) =>
+                      void navigate({
+                        to: '/invoices',
+                        search: { aging: bucket },
+                      })
+                    }
+                  />
                 </Suspense>
               </CardContent>
             </Card>
@@ -394,8 +418,16 @@ export function DashboardPage() {
               )}
             </CardContent>
           </Card>
-        </>
+        </div>
       )}
+
+      <ExpenseLedgerSheet
+        filter={expenseFilter}
+        open={Boolean(expenseFilter)}
+        onOpenChange={(open) => {
+          if (!open) setExpenseFilter(null);
+        }}
+      />
     </div>
   );
 }

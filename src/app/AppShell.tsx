@@ -338,7 +338,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             id="main-content"
             className="mx-auto w-full max-w-7xl flex-1 px-3 py-5 pb-24 sm:px-6 lg:pb-8"
           >
-            {children}
+            <div key={pathname} className="kd-page-enter">
+              {children}
+            </div>
           </main>
 
           <Footer />

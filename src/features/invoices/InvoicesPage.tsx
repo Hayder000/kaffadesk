@@ -81,9 +81,11 @@ export function InvoicesPage() {
   const activeQuery = {
     q: search.q ?? '',
     status: search.status ?? 'all',
+    aging: search.aging,
     customerId: search.customerId ?? '',
     dateFrom: search.dateFrom ?? '',
     dateTo: search.dateTo ?? '',
+    dateBasis: search.dateBasis,
     sortBy: search.sortBy ?? 'issueDate',
     sortDir: search.sortDir ?? 'desc',
     page: search.page ?? 1,
@@ -379,10 +381,24 @@ export function InvoicesPage() {
   const hasFilters = Boolean(
     activeQuery.q ||
     activeQuery.status !== 'all' ||
+    activeQuery.aging ||
     activeQuery.customerId ||
     activeQuery.dateFrom ||
     activeQuery.dateTo,
   );
+
+  const clearAllFilters = () => {
+    setSearchInput('');
+    updateUrlSearch({
+      q: undefined,
+      status: 'all',
+      aging: undefined,
+      customerId: undefined,
+      dateFrom: undefined,
+      dateTo: undefined,
+      dateBasis: undefined,
+    });
+  };
 
   const exportRowsToCsv = async (onlySelected: boolean) => {
     setExporting(true);
@@ -598,21 +614,54 @@ export function InvoicesPage() {
         </div>
 
         {hasFilters ? (
-          <div className="flex items-center justify-end">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {activeQuery.aging ? (
+                <button
+                  type="button"
+                  data-testid="active-aging-chip"
+                  onClick={() => updateUrlSearch({ aging: undefined })}
+                  aria-label={`${t('invoices.removeFilter')}: ${t(`dashboard.agingBuckets.${activeQuery.aging}`)}`}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--accent-primary)]/40 bg-[var(--accent-soft)] px-3 py-1 text-xs font-medium text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-primary)] hover:text-[var(--accent-foreground)]"
+                >
+                  <span>
+                    {t('invoices.activeAgingChip', {
+                      bucket: t(`dashboard.agingBuckets.${activeQuery.aging}`),
+                    })}
+                  </span>
+                  <X className="h-3 w-3 shrink-0" aria-hidden="true" />
+                </button>
+              ) : null}
+              {activeQuery.dateBasis === 'paid' && (activeQuery.dateFrom || activeQuery.dateTo) ? (
+                <button
+                  type="button"
+                  data-testid="active-date-basis-chip"
+                  onClick={() =>
+                    updateUrlSearch({
+                      dateFrom: undefined,
+                      dateTo: undefined,
+                      dateBasis: undefined,
+                    })
+                  }
+                  aria-label={`${t('invoices.removeFilter')}: ${t('invoices.dateBasisPaid')}`}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] px-3 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
+                >
+                  <span className="num-tabular">
+                    {t('invoices.activeDateRangeChip', {
+                      basis: t('invoices.dateBasisPaid'),
+                      from: activeQuery.dateFrom || '…',
+                      to: activeQuery.dateTo || '…',
+                    })}
+                  </span>
+                  <X className="h-3 w-3 shrink-0" aria-hidden="true" />
+                </button>
+              ) : null}
+            </div>
             <Button
               variant="ghost"
               size="sm"
-              className="gap-1 text-xs"
-              onClick={() => {
-                setSearchInput('');
-                updateUrlSearch({
-                  q: undefined,
-                  status: 'all',
-                  customerId: undefined,
-                  dateFrom: undefined,
-                  dateTo: undefined,
-                });
-              }}
+              className="ms-auto gap-1 text-xs"
+              onClick={clearAllFilters}
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t('common.clearFilters')}</span>
@@ -691,23 +740,10 @@ export function InvoicesPage() {
           title={t('invoices.emptyTitle')}
           description={t('common.noResultsHint')}
           actionLabel={hasFilters ? t('invoices.emptyAction') : undefined}
-          onAction={
-            hasFilters
-              ? () => {
-                  setSearchInput('');
-                  updateUrlSearch({
-                    q: undefined,
-                    status: 'all',
-                    customerId: undefined,
-                    dateFrom: undefined,
-                    dateTo: undefined,
-                  });
-                }
-              : undefined
-          }
+          onAction={hasFilters ? clearAllFilters : undefined}
         />
       ) : (
-        <>
+        <div className="kd-content-enter space-y-4">
           {/* Mobile Card List (< 768px) */}
           <div className="space-y-2.5 md:hidden">
             {rows.map((inv) => {
@@ -910,7 +946,7 @@ export function InvoicesPage() {
               </Button>
             </div>
           </div>
-        </>
+        </div>
       )}
     </div>
   );

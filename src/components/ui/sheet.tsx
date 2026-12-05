@@ -15,12 +15,12 @@ export const SheetContent = React.forwardRef<
   }
 >(({ side = 'start', className, children, closeLabel = 'Close', ...props }, ref) => (
   <DialogPrimitive.Portal>
-    <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-[2px]" />
+    <DialogPrimitive.Overlay className="kd-overlay-animate fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-[2px]" />
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed inset-y-0 z-50 flex w-72 max-w-[85%] flex-col overflow-y-auto overscroll-contain border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xl transition-transform duration-200',
-        side === 'start' ? 'start-0 border-e' : 'end-0 border-s',
+        'kd-sheet-animate fixed inset-y-0 z-50 flex w-72 max-w-[85%] flex-col overflow-y-auto overscroll-contain border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xl',
+        side === 'start' ? 'kd-sheet-start start-0 border-e' : 'kd-sheet-end end-0 border-s',
         className,
       )}
       {...props}

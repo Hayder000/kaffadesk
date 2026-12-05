@@ -9,5 +9,11 @@ export const queryKeys = {
   customer: (id: string) => ['customer', id] as const,
   reports: (range: DateRangePreset, grouping: ReportGrouping) =>
     ['reports', range, grouping] as const,
+  expenses: (query: {
+    range?: DateRangePreset;
+    category?: string;
+    dateFrom?: string;
+    dateTo?: string;
+  }) => ['expenses', query] as const,
   settings: () => ['settings'] as const,
 };

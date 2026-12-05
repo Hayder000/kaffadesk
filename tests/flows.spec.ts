@@ -125,4 +125,39 @@ test.describe('KaffaDesk core flows', () => {
     await page.getByRole('button', { name: 'Try again' }).click();
     await expect(page.getByText('Collected Revenue')).toBeVisible();
   });
+
+  test('drills down from Aging and Reports charts into filtered invoices and expense ledger', async ({
+    page,
+  }) => {
+    await signInAsOwner(page);
+
+    // Click the 90+ days aging bar label on the Dashboard
+    const agingTick = page.locator('svg text', { hasText: /^(\+90 يوماً|90\+ days)$/ }).first();
+    await expect(agingTick).toBeVisible();
+    await agingTick.click();
+
+    await expect(page).toHaveURL(/\/invoices\?aging=days_90_plus/);
+    const agingChip = page.getByTestId('active-aging-chip');
+    await expect(agingChip).toBeVisible();
+    await expect(page.locator('a:visible', { hasText: 'KD-2026-' }).first()).toBeVisible();
+
+    // Verify URL filter survives hard reload and can be removed via chip
+    await page.reload();
+    await expect(page).toHaveURL(/aging=days_90_plus/);
+    await expect(agingChip).toBeVisible();
+    await agingChip.click();
+    await expect(page).not.toHaveURL(/aging=days_90_plus/);
+
+    // Navigate to Reports and drill down into Expense Ledger drawer by clicking a category bar
+    await page.goto('/reports');
+    const salaryTick = page
+      .locator('svg text', { hasText: /الرواتب والضمان|Salaries & Social Security/ })
+      .first();
+    await expect(salaryTick).toBeVisible();
+    await salaryTick.click();
+
+    const drawer = page.getByRole('dialog');
+    await expect(drawer).toBeVisible();
+    await expect(drawer.getByRole('button', { name: /تصدير CSV|Export CSV/ })).toBeVisible();
+  });
 });

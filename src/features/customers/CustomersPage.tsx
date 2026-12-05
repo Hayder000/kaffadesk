@@ -108,7 +108,7 @@ export function CustomersPage() {
           onAction={q ? () => setQ('') : undefined}
         />
       ) : (
-        <>
+        <div className="kd-content-enter">
           {/* Mobile cards */}
           <div className="space-y-2.5 md:hidden">
             {query.data.map((c) => (
@@ -259,7 +259,7 @@ export function CustomersPage() {
               </tbody>
             </table>
           </div>
-        </>
+        </div>
       )}
 
       <CustomerFormDialog

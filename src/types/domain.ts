@@ -138,12 +138,16 @@ export type InvoiceSortField =
 
 export type SortDirection = 'asc' | 'desc';
 
+export type AgingBucketKey = 'current' | 'days_1_30' | 'days_31_60' | 'days_61_90' | 'days_90_plus';
+
 export interface InvoiceListQuery {
   q?: string;
   status?: InvoiceStatus | 'all';
+  aging?: AgingBucketKey;
   customerId?: string;
   dateFrom?: string;
   dateTo?: string;
+  dateBasis?: 'issue' | 'paid';
   sortBy?: InvoiceSortField;
   sortDir?: SortDirection;
   page?: number;

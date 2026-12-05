@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { Download, Printer } from 'lucide-react';
 import { Suspense, lazy, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +8,12 @@ import { DashboardSkeleton } from '@/components/common/LoadingState';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import {
+  ExpenseLedgerSheet,
+  type ExpenseLedgerFilter,
+} from '@/features/expenses/ExpenseLedgerSheet';
 import { downloadCsv } from '@/lib/csv';
+import { buildCashFlowDrillTarget, presetToDateBounds } from '@/lib/date-ranges';
 import { filsToJod, formatNumber, formatPeriodLabel } from '@/lib/format';
 import { useReportsQuery } from '@/lib/mock-api/queries';
 import { cn } from '@/lib/utils';
@@ -38,10 +43,21 @@ const RANGE_OPTIONS: Array<{ value: DateRangePreset; key: string }> = [
 export function ReportsPage() {
   const { t, i18n } = useTranslation();
   const locale: Locale = i18n.language === 'en' ? 'en' : 'ar';
+  const navigate = useNavigate();
   const [range, setRange] = useState<DateRangePreset>('12m');
   const [grouping, setGrouping] = useState<ReportGrouping>('monthly');
+  const [expenseFilter, setExpenseFilter] = useState<ExpenseLedgerFilter | null>(null);
 
   const query = useReportsQuery(range, grouping);
+
+  const handleCashFlowSelect = (period: string, series: 'revenue' | 'expenses') => {
+    const target = buildCashFlowDrillTarget(period, series);
+    if (target.kind === 'invoices') {
+      void navigate({ to: '/invoices', search: target.search });
+      return;
+    }
+    setExpenseFilter(target.filter);
+  };
 
   const handleExportCsv = () => {
     if (!query.data) return;
@@ -131,8 +147,8 @@ export function ReportsPage() {
       ) : query.isError || !query.data ? (
         <ErrorState onRetry={() => void query.refetch()} isRetrying={query.isFetching} />
       ) : (
-        <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="kd-content-enter space-y-5">
+          <div className="kd-stagger grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <Card>
               <CardHeader className="pb-2">
                 <CardDescription>{t('reports.invoicedTotal')}</CardDescription>
@@ -184,7 +200,10 @@ export function ReportsPage() {
             </CardHeader>
             <CardContent>
               <Suspense fallback={<Skeleton aria-busy="true" className="h-72 w-full" />}>
-                <CashFlowChart data={query.data.cashFlowSeries} />
+                <CashFlowChart
+                  data={query.data.cashFlowSeries}
+                  onSelectPeriod={handleCashFlowSelect}
+                />
               </Suspense>
             </CardContent>
           </Card>
@@ -196,7 +215,10 @@ export function ReportsPage() {
               </CardHeader>
               <CardContent>
                 <Suspense fallback={<Skeleton aria-busy="true" className="h-72 w-full" />}>
-                  <ExpenseCategoryChart data={query.data.expensesByCategory} />
+                  <ExpenseCategoryChart
+                    data={query.data.expensesByCategory}
+                    onSelectCategory={(category) => setExpenseFilter({ range, category })}
+                  />
                 </Suspense>
               </CardContent>
             </Card>
@@ -207,7 +229,20 @@ export function ReportsPage() {
               </CardHeader>
               <CardContent>
                 <Suspense fallback={<Skeleton aria-busy="true" className="h-72 w-full" />}>
-                  <StatusDistributionChart data={query.data.statusDistribution} />
+                  <StatusDistributionChart
+                    data={query.data.statusDistribution}
+                    onSelectStatus={(status) => {
+                      const { dateFrom, dateTo } = presetToDateBounds(range);
+                      void navigate({
+                        to: '/invoices',
+                        search: {
+                          status,
+                          dateFrom,
+                          dateTo,
+                        },
+                      });
+                    }}
+                  />
                 </Suspense>
               </CardContent>
             </Card>
@@ -306,8 +341,16 @@ export function ReportsPage() {
               </div>
             </CardContent>
           </Card>
-        </>
+        </div>
       )}
+
+      <ExpenseLedgerSheet
+        filter={expenseFilter}
+        open={Boolean(expenseFilter)}
+        onOpenChange={(open) => {
+          if (!open) setExpenseFilter(null);
+        }}
+      />
     </div>
   );
 }

@@ -127,7 +127,9 @@
       "customer_created": "إضافة العميل {{label}}"
     },
     "quickNewInvoice": "فاتورة جديدة",
-    "viewAllInvoices": "عرض كل الفواتير"
+    "viewAllInvoices": "عرض كل الفواتير",
+    "chartClickHint": "انقر على أي عمود لعرض الفواتير المطابقة",
+    "cashFlowClickHint": "انقر على أعمدة الإيرادات للفواتير المدفوعة، أو المصروفات لفتح السجل"
   },
   "invoices": {
     "title": "الفواتير",
@@ -170,7 +172,12 @@
     "toastUpdated": "تم تحديث {{count}} فاتورة.",
     "toastExported": "تم تصدير {{count}} فاتورة بصيغة CSV.",
     "emptyTitle": "لا توجد فواتير مطابقة لمعايير التصفية",
-    "emptyAction": "إعادة ضبط التصفية"
+    "emptyAction": "إعادة ضبط التصفية",
+    "activeAgingChip": "التأخير: {{bucket}}",
+    "activeDateRangeChip": "{{basis}}: {{from}} – {{to}}",
+    "dateBasisPaid": "تاريخ التحصيل",
+    "dateBasisIssue": "تاريخ الإصدار",
+    "removeFilter": "إزالة التصفية"
   },
   "invoiceForm": {
     "createTitle": "إنشاء فاتورة جديدة",
@@ -288,6 +295,7 @@
     "statusChartTitle": "توزيع حالات الفواتير",
     "topCustomersTitle": "أكبر العملاء حسب حجم الفوترة",
     "exportReport": "تصدير التقرير CSV",
+    "chartClickHint": "انقر على أي عمود للانتقال إلى السجلات المطابقة",
     "categories": {
       "salaries": "الرواتب والضمان",
       "rent_utilities": "الإيجار والمرافق",
@@ -358,5 +366,21 @@
     "credit": "المصمم و المطور: حيدروف",
     "demoSupport": "دعم تجريبي",
     "whatsappLabel": "واتساب تجريبي"
+  },
+  "expenses": {
+    "drawerTitle": "سجل المصروفات التشغيلية",
+    "categorySubtitle": "المصروفات المسجّلة ضمن فئة {{category}}",
+    "periodSubtitle": "المصروفات التشغيلية لفترة {{period}}",
+    "allSubtitle": "المصروفات المسجّلة خلال الفترة المحددة",
+    "totalExpenses": "إجمالي المصروفات المصفّاة",
+    "entriesCount": "{{count}} قيد",
+    "vendor": "المورّد",
+    "reference": "المرجع",
+    "date": "التاريخ",
+    "category": "الفئة",
+    "amount": "المبلغ (د.أ)",
+    "exportCsv": "تصدير CSV",
+    "emptyTitle": "لا توجد قيود مصروفات",
+    "emptyDesc": "لا توجد مصروفات مطابقة للفئة أو النطاق الزمني المحدد."
   }
 }

@@ -3,6 +3,9 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  --motion-fast: 150ms;
+  --motion-base: 220ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --bg-canvas: #f8fafc;
   --bg-surface: #ffffff;
   --bg-subtle: #f1f5f9;
@@ -161,14 +164,104 @@
     'cv05' 1;
 }
 
+@keyframes kd-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes kd-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes kd-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate3d(-50%, calc(-50% + 6px), 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(-50%, -50%, 0) scale(1);
+  }
+}
+
+@keyframes kd-sheet-in {
+  from {
+    opacity: 0.5;
+    transform: translate3d(var(--sheet-enter-x, 100%), 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.kd-page-enter,
+.kd-content-enter {
+  animation: kd-fade-up var(--motion-base) var(--motion-ease) both;
+}
+
+.kd-stagger > * {
+  animation: kd-fade-up var(--motion-base) var(--motion-ease) both;
+}
+.kd-stagger > *:nth-child(1) {
+  animation-delay: 0ms;
+}
+.kd-stagger > *:nth-child(2) {
+  animation-delay: 35ms;
+}
+.kd-stagger > *:nth-child(3) {
+  animation-delay: 70ms;
+}
+.kd-stagger > *:nth-child(4) {
+  animation-delay: 105ms;
+}
+.kd-stagger > *:nth-child(5) {
+  animation-delay: 140ms;
+}
+
+.kd-overlay-animate[data-state='open'] {
+  animation: kd-overlay-in var(--motion-fast) ease-out both;
+}
+
+.kd-dialog-animate[data-state='open'] {
+  animation: kd-dialog-in var(--motion-base) var(--motion-ease) both;
+}
+
+.kd-sheet-start {
+  --sheet-enter-x: -100%;
+}
+.kd-sheet-end {
+  --sheet-enter-x: 100%;
+}
+html[dir='rtl'] .kd-sheet-start {
+  --sheet-enter-x: 100%;
+}
+html[dir='rtl'] .kd-sheet-end {
+  --sheet-enter-x: -100%;
+}
+.kd-sheet-animate[data-state='open'] {
+  animation: kd-sheet-in 240ms var(--motion-ease) both;
+}
+
 @media (pointer: coarse) {
   .touch-target,
   button:not(.sr-only),
   a:not(.sr-only),
   [role='button']:not(.sr-only),
   [role='tab'] {
-    min-height: 44px;
-    min-width: 44px;
+    min-height: 45px;
+    min-width: 45px;
   }
 
   a:not(.sr-only):not(.flex):not(.grid):not(.block) {

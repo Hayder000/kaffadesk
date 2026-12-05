@@ -8,6 +8,7 @@ import type {
   DateRangePreset,
   DemoDatabase,
   EnrichedInvoice,
+  ExpenseCategory,
   InvoiceListQuery,
   InvoiceStatus,
   PaginatedResult,
@@ -63,6 +64,23 @@ export function useReportsQuery(range: DateRangePreset, grouping: ReportGrouping
   return useQuery({
     queryKey: queryKeys.reports(range, grouping),
     queryFn: () => mockApi.getReportsSummary(range, grouping),
+    retry: false,
+  });
+}
+
+export function useExpensesQuery(
+  query: {
+    range?: DateRangePreset;
+    category?: ExpenseCategory;
+    dateFrom?: string;
+    dateTo?: string;
+  },
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: queryKeys.expenses(query),
+    queryFn: () => mockApi.listExpenses(query),
+    enabled,
     retry: false,
   });
 }

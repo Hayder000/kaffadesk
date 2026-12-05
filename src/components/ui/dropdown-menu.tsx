@@ -100,11 +100,23 @@ export function DropdownMenu({
       setOpen(false);
     };
 
+    const onScroll = () => {
+      const triggerEl = triggerElRef.current;
+      if (!triggerEl || triggerEl.closest('header')) return;
+      const rect = triggerEl.getBoundingClientRect();
+      // Dismiss once the trigger itself has scrolled behind the top bar or below bottom nav
+      if (rect.bottom <= 56 || rect.top >= window.innerHeight - 56) {
+        setOpen(false);
+      }
+    };
+
     document.addEventListener('pointerdown', onPointerDown, true);
     document.addEventListener('pointerup', onPointerUp, true);
+    window.addEventListener('scroll', onScroll, { passive: true, capture: true });
     return () => {
       document.removeEventListener('pointerdown', onPointerDown, true);
       document.removeEventListener('pointerup', onPointerUp, true);
+      window.removeEventListener('scroll', onScroll, true);
     };
   }, [isOpen, modal, setOpen]);
 

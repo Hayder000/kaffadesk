@@ -566,17 +566,17 @@ export function InvoicesPage() {
                 <Calendar className="h-3 w-3 shrink-0" aria-hidden="true" />
                 <span>{t('invoices.dateFrom')}</span>
               </label>
-              <div className="relative">
+              <div className="relative" dir="ltr">
                 <Input
                   id="filter-date-from"
                   type="date"
                   dir="ltr"
                   value={activeQuery.dateFrom}
                   onChange={(e) => updateUrlSearch({ dateFrom: e.target.value || undefined })}
-                  className="pe-8 md:pe-3"
+                  className="kd-date-input pl-8 md:pl-3"
                 />
                 <Calendar
-                  className="pointer-events-none absolute end-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)] md:hidden"
+                  className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)] md:hidden"
                   aria-hidden="true"
                 />
               </div>
@@ -590,17 +590,17 @@ export function InvoicesPage() {
                 <Calendar className="h-3 w-3 shrink-0" aria-hidden="true" />
                 <span>{t('invoices.dateTo')}</span>
               </label>
-              <div className="relative">
+              <div className="relative" dir="ltr">
                 <Input
                   id="filter-date-to"
                   type="date"
                   dir="ltr"
                   value={activeQuery.dateTo}
                   onChange={(e) => updateUrlSearch({ dateTo: e.target.value || undefined })}
-                  className="pe-8 md:pe-3"
+                  className="kd-date-input pl-8 md:pl-3"
                 />
                 <Calendar
-                  className="pointer-events-none absolute end-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)] md:hidden"
+                  className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)] md:hidden"
                   aria-hidden="true"
                 />
               </div>
@@ -615,7 +615,7 @@ export function InvoicesPage() {
                   <span className="md:hidden lg:inline">{t('invoices.columns')}</span>
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
+              <DropdownMenuContent align="end" className="z-20">
                 <DropdownMenuLabel>{t('invoices.columns')}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {table

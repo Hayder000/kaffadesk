@@ -213,7 +213,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {/* Main workspace column */}
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Top Bar */}
-          <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-[var(--border-default)] bg-[var(--bg-surface)]/95 px-3 backdrop-blur-sm sm:px-6">
+          <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-[var(--border-default)] bg-[var(--bg-surface)] px-3 sm:px-6">
             <div className="flex min-w-0 items-center gap-2">
               <Button
                 variant="ghost"

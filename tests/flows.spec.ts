@@ -196,13 +196,24 @@ test.describe('KaffaDesk core flows', () => {
       page.getByText(/عرض 1|· [1-9] فاتورة|· [1-9] invoices|صفحة 1 من 1 ·/).first(),
     ).toBeVisible();
 
-    // Verify Columns menu stays open when toggling multiple checkboxes, allows scrolling while open, and updates mobile cards too
+    // Verify Columns menu layers below sticky top header, allows scrolling while open, and stays open across multi-toggle
     await page.getByRole('button', { name: /الأعمدة|Columns/ }).click();
     const menu = page.getByRole('menu');
     await expect(menu).toBeVisible();
 
-    // Page can still scroll while Columns menu is open (non-modal)
-    await page.evaluate(() => window.scrollTo(0, 120));
+    const zCheck = await page.evaluate(() => {
+      const header = document.querySelector('header');
+      const menuEl = document.querySelector('[role="menu"]');
+      const menuWrapper = menuEl?.parentElement;
+      const headerZ = header ? Number(getComputedStyle(header).zIndex) || 0 : 0;
+      const menuZ = menuEl ? Number(getComputedStyle(menuEl).zIndex) || 0 : 0;
+      const wrapZ = menuWrapper ? Number(getComputedStyle(menuWrapper).zIndex) || 0 : 0;
+      return { headerZ, effectiveMenuZ: Math.max(menuZ, wrapZ) };
+    });
+    expect(zCheck.effectiveMenuZ).toBeLessThan(zCheck.headerZ);
+
+    // Partial scroll keeps menu usable; scrolling trigger behind header dismisses it cleanly
+    await page.evaluate(() => window.scrollTo(0, 80));
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
     await expect(menu).toBeVisible();
 

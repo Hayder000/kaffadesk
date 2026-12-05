@@ -6,6 +6,7 @@ import {
   FileText,
   Globe,
   LayoutDashboard,
+  Lock,
   LogOut,
   Menu,
   Monitor,
@@ -94,7 +95,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             )}
           >
             <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="truncate">{t(item.labelKey)}</span>
+            <span className="flex-1 truncate">{t(item.labelKey)}</span>
+            {item.to === '/settings' && user && user.role !== 'owner' ? (
+              <Lock className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
+            ) : null}
           </Link>
         );
       })}
@@ -257,19 +261,24 @@ export function AppShell({ children }: { children: ReactNode }) {
                       />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
+                  <DropdownMenuContent align="end" className="w-64">
                     <DropdownMenuLabel>{t('roles.switchRole')}</DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     {(['owner', 'accountant', 'viewer'] as UserRole[]).map((role) => (
                       <DropdownMenuItem
                         key={role}
                         onClick={() => switchRole(role)}
-                        className="flex items-center justify-between gap-3"
+                        className="flex flex-col items-start gap-0.5 py-2"
                       >
-                        <span>{t(`roles.${role}`)}</span>
-                        {user.role === role ? (
-                          <span className="h-2 w-2 rounded-full bg-[var(--accent-primary)]" />
-                        ) : null}
+                        <div className="flex w-full items-center justify-between gap-2">
+                          <span className="font-medium">{t(`roles.${role}`)}</span>
+                          {user.role === role ? (
+                            <span className="h-2 w-2 rounded-full bg-[var(--accent-primary)]" />
+                          ) : null}
+                        </div>
+                        <span className="text-[11px] leading-snug text-[var(--text-secondary)]">
+                          {t(`roles.${role}Desc`)}
+                        </span>
                       </DropdownMenuItem>
                     ))}
                   </DropdownMenuContent>

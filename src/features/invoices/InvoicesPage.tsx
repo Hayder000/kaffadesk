@@ -193,7 +193,7 @@ export function InvoicesPage() {
           <Link
             to="/invoices/$invoiceId"
             params={{ invoiceId: row.original.id }}
-            className="font-mono-code text-xs font-semibold text-[var(--accent-ink)] hover:underline"
+            className="font-mono-code text-xs font-semibold whitespace-nowrap text-[var(--accent-ink)] hover:underline"
           >
             <bdi dir="ltr">{row.original.invoiceNumber}</bdi>
           </Link>
@@ -315,6 +315,21 @@ export function InvoicesPage() {
         header: () => <span className="sr-only">{t('invoices.columnsMap.actions')}</span>,
         cell: ({ row }) => (
           <div className="flex items-center justify-end gap-1">
+            {permissions.canChangeInvoiceStatus &&
+            (row.original.status === 'sent' || row.original.status === 'overdue') ? (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 text-[var(--success-text)]"
+                aria-label={`${t('invoiceDetail.markPaid')} ${row.original.invoiceNumber}`}
+                disabled={bulkStatusMutation.isPending}
+                onClick={() =>
+                  bulkStatusMutation.mutate({ ids: [row.original.id], status: 'paid' })
+                }
+              >
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+              </Button>
+            ) : null}
             <Button asChild variant="ghost" size="icon" className="h-8 w-8">
               <Link
                 to="/invoices/$invoiceId"
@@ -749,6 +764,19 @@ export function InvoicesPage() {
                   </div>
 
                   <div className="mt-2.5 flex items-center justify-end gap-2">
+                    {permissions.canChangeInvoiceStatus &&
+                    (inv.status === 'sent' || inv.status === 'overdue') ? (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-1 text-[var(--success-text)]"
+                        disabled={bulkStatusMutation.isPending}
+                        onClick={() => bulkStatusMutation.mutate({ ids: [inv.id], status: 'paid' })}
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{t('invoiceDetail.markPaid')}</span>
+                      </Button>
+                    ) : null}
                     <Button asChild variant="outline" size="sm" className="flex-1">
                       <Link to="/invoices/$invoiceId" params={{ invoiceId: inv.id }}>
                         {t('common.view')}

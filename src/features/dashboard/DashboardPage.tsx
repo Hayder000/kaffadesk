@@ -1,5 +1,16 @@
 import { Link } from '@tanstack/react-router';
-import { AlertTriangle, ArrowUpRight, Clock, FilePlus2, TrendingUp, Wallet } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowUpRight,
+  Ban,
+  CheckCircle2,
+  Clock,
+  FilePlus2,
+  FileText,
+  Send,
+  TrendingUp,
+  Wallet,
+} from 'lucide-react';
 import { Suspense, lazy, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ErrorState } from '@/components/common/ErrorState';
@@ -125,13 +136,19 @@ export function DashboardPage() {
                   />
                 </Suspense>
                 <div className="flex items-center justify-between text-[11px] text-[var(--text-secondary)]">
-                  <span>{t('dashboard.vsPriorPeriod')}</span>
-                  <Badge variant={query.data.kpis.revenueDeltaPercent >= 0 ? 'success' : 'warning'}>
-                    <bdi dir="ltr" className="num-tabular">
-                      {query.data.kpis.revenueDeltaPercent >= 0 ? '+' : ''}
-                      {formatNumber(query.data.kpis.revenueDeltaPercent, locale, 1)}%
-                    </bdi>
-                  </Badge>
+                  <span>
+                    {t('dashboard.paidInvoicesCount', {
+                      count: query.data.kpis.paidCount,
+                    })}
+                  </span>
+                  <Link
+                    to="/invoices"
+                    search={{ status: 'paid' }}
+                    className="inline-flex items-center gap-0.5 font-medium text-[var(--accent-ink)] hover:underline"
+                  >
+                    <span>{t('common.view')}</span>
+                    <ArrowUpRight className="h-3 w-3 rtl:-scale-x-100" aria-hidden="true" />
+                  </Link>
                 </div>
               </CardContent>
             </Card>
@@ -242,11 +259,10 @@ export function DashboardPage() {
                 </Suspense>
                 <div className="flex items-center justify-between text-[11px] text-[var(--text-secondary)]">
                   <span>{t('dashboard.targetBenchmark')}</span>
-                  <Badge variant="success" className="gap-1">
-                    <bdi dir="ltr" className="num-tabular">
-                      {formatNumber(query.data.kpis.avgDaysDelta, locale, 1)}
-                    </bdi>
-                    <span>{t('common.daysUnit')}</span>
+                  <Badge variant={query.data.kpis.averageDaysToPay <= 25 ? 'success' : 'warning'}>
+                    {query.data.kpis.averageDaysToPay <= 25
+                      ? t('dashboard.onTarget')
+                      : t('dashboard.aboveTarget')}
                   </Badge>
                 </div>
               </CardContent>
@@ -301,49 +317,73 @@ export function DashboardPage() {
                   {query.data.recentActivity.map((act) => {
                     const isInvoice = act.entityId.startsWith('inv-');
                     const isCustomer = act.entityId.startsWith('cust-');
+                    const ActivityIcon =
+                      act.type === 'invoice_paid'
+                        ? CheckCircle2
+                        : act.type === 'invoice_sent'
+                          ? Send
+                          : act.type === 'invoice_cancelled'
+                            ? Ban
+                            : FileText;
+                    const iconColorClass =
+                      act.type === 'invoice_paid'
+                        ? 'bg-[var(--success-bg)] text-[var(--success-text)]'
+                        : act.type === 'invoice_cancelled'
+                          ? 'bg-[var(--danger-bg)] text-[var(--danger-text)]'
+                          : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]';
                     return (
                       <li
                         key={act.id}
                         className="flex flex-col justify-between gap-1.5 py-2.5 text-sm sm:flex-row sm:items-center"
                       >
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            {isInvoice ? (
-                              <Link
-                                to="/invoices/$invoiceId"
-                                params={{ invoiceId: act.entityId }}
-                                className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-ink)] hover:underline"
-                              >
-                                {t(`dashboard.activityTypes.${act.type}`, {
-                                  label: act.entityLabel,
-                                })}
-                              </Link>
-                            ) : isCustomer ? (
-                              <Link
-                                to="/customers/$customerId"
-                                params={{ customerId: act.entityId }}
-                                className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-ink)] hover:underline"
-                              >
-                                {t(`dashboard.activityTypes.${act.type}`, {
-                                  label: act.entityLabel,
-                                })}
-                              </Link>
-                            ) : (
-                              <span className="font-medium text-[var(--text-primary)]">
-                                {t(`dashboard.activityTypes.${act.type}`, {
-                                  label: act.entityLabel,
-                                })}
-                              </span>
+                        <div className="flex min-w-0 items-start gap-2.5">
+                          <span
+                            className={cn(
+                              'mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md',
+                              iconColorClass,
                             )}
-                          </div>
-                          <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                            <span>{locale === 'ar' ? act.actorNameAr : act.actorNameEn}</span>
-                            <span className="mx-1.5">•</span>
-                            <span>{formatDate(act.timestamp.slice(0, 10), locale)}</span>
+                          >
+                            <ActivityIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                          </span>
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              {isInvoice ? (
+                                <Link
+                                  to="/invoices/$invoiceId"
+                                  params={{ invoiceId: act.entityId }}
+                                  className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-ink)] hover:underline"
+                                >
+                                  {t(`dashboard.activityTypes.${act.type}`, {
+                                    label: act.entityLabel,
+                                  })}
+                                </Link>
+                              ) : isCustomer ? (
+                                <Link
+                                  to="/customers/$customerId"
+                                  params={{ customerId: act.entityId }}
+                                  className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-ink)] hover:underline"
+                                >
+                                  {t(`dashboard.activityTypes.${act.type}`, {
+                                    label: act.entityLabel,
+                                  })}
+                                </Link>
+                              ) : (
+                                <span className="font-medium text-[var(--text-primary)]">
+                                  {t(`dashboard.activityTypes.${act.type}`, {
+                                    label: act.entityLabel,
+                                  })}
+                                </span>
+                              )}
+                            </div>
+                            <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                              <span>{locale === 'ar' ? act.actorNameAr : act.actorNameEn}</span>
+                              <span className="mx-1.5">•</span>
+                              <span>{formatDate(act.timestamp.slice(0, 10), locale)}</span>
+                            </div>
                           </div>
                         </div>
                         {typeof act.amountFils === 'number' ? (
-                          <div className="shrink-0 text-sm font-semibold">
+                          <div className="shrink-0 ps-9 text-sm font-semibold sm:ps-0">
                             <JodAmount fils={act.amountFils} />
                           </div>
                         ) : null}

@@ -397,26 +397,11 @@ export const mockApi = {
       agingBuckets[bucketKey].count += 1;
     }
 
-    const completedMonths = cashFlow.filter((c) => c.period !== DEMO_TODAY.slice(0, 7));
-    const halfIdx = Math.max(1, Math.floor(completedMonths.length / 2));
-    const prevSlice = completedMonths.slice(0, halfIdx);
-    const currSlice = completedMonths.slice(halfIdx);
-    const prevAvg =
-      prevSlice.length > 0
-        ? prevSlice.reduce((s, c) => s + c.revenueFils, 0) / prevSlice.length
-        : 0;
-    const currAvg =
-      currSlice.length > 0
-        ? currSlice.reduce((s, c) => s + c.revenueFils, 0) / currSlice.length
-        : 0;
-    const revenueDeltaPercent =
-      prevAvg > 0 ? Math.round(((currAvg - prevAvg) / prevAvg) * 1000) / 10 : 8.4;
-
     return {
       range,
       kpis: {
         revenueFils,
-        revenueDeltaPercent,
+        paidCount: paidInRange.length,
         revenueSparkline: revSpark.length >= 2 ? revSpark : [revSpark[0] ?? 0, revSpark[0] ?? 0],
         outstandingFils,
         outstandingCount: openInvoices.length,
@@ -425,7 +410,6 @@ export const mockApi = {
         overdueCount: overdueInvoices.length,
         overdueSparkline: overdueSpark,
         averageDaysToPay,
-        avgDaysDelta: -1.8,
         avgDaysSparkline: avgDaysSpark,
       },
       cashFlow,

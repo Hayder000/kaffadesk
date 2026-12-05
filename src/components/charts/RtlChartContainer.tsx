@@ -1,6 +1,6 @@
 import type * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatJod } from '@/lib/format';
+import { formatJod, formatNumber } from '@/lib/format';
 import type { Locale } from '@/types/domain';
 
 export function RtlChartContainer({
@@ -15,7 +15,7 @@ export function RtlChartContainer({
   return (
     <div className="flex flex-col gap-3">
       {legend ? (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">{legend}</div>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs">{legend}</div>
       ) : null}
       <div dir="ltr" className={`w-full min-w-0 ${heightClass}`}>
         {children}
@@ -29,6 +29,15 @@ export interface ChartTooltipItem {
   value?: unknown;
   color?: string;
   dataKey?: unknown;
+  payload?: unknown;
+}
+
+function extractCount(payload: unknown): number | null {
+  if (!payload || typeof payload !== 'object') return null;
+  if ('count' in payload && typeof (payload as { count?: unknown }).count === 'number') {
+    return (payload as { count: number }).count;
+  }
+  return null;
 }
 
 export function JodChartTooltip({
@@ -42,23 +51,29 @@ export function JodChartTooltip({
   label?: string | number;
   formatLabel?: (label: string) => string;
 }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const locale: Locale = i18n.language === 'en' ? 'en' : 'ar';
 
   if (!active || !payload || payload.length === 0) return null;
 
   const displayLabel =
     label !== undefined ? (formatLabel ? formatLabel(String(label)) : String(label)) : '';
+  const itemCount = extractCount(payload[0]?.payload);
 
   return (
     <div
       dir={locale === 'ar' ? 'rtl' : 'ltr'}
-      className="min-w-[11rem] rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--text-primary)] shadow-md"
+      className="min-w-[12rem] rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2.5 text-xs text-[var(--text-primary)] shadow-lg"
     >
       {displayLabel ? (
-        <p className="mb-1.5 border-b border-[var(--border-default)] pb-1 font-semibold">
-          {displayLabel}
-        </p>
+        <div className="mb-1.5 flex items-center justify-between gap-3 border-b border-[var(--border-default)] pb-1.5">
+          <span className="font-semibold">{displayLabel}</span>
+          {itemCount !== null ? (
+            <span className="num-tabular text-[11px] text-[var(--text-secondary)]">
+              {formatNumber(itemCount, locale)} {t('common.invoicesUnit')}
+            </span>
+          ) : null}
+        </div>
       ) : null}
       <div className="space-y-1">
         {payload.map((entry, idx) => {
@@ -80,7 +95,7 @@ export function JodChartTooltip({
                 />
                 <span>{entry.name !== undefined ? String(entry.name) : ''}</span>
               </span>
-              <bdi dir="ltr" className="num-tabular font-medium text-[var(--text-primary)]">
+              <bdi dir="ltr" className="num-tabular font-semibold text-[var(--text-primary)]">
                 {formatJod(fils, locale)}
               </bdi>
             </div>

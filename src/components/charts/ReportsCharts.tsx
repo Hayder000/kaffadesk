@@ -20,7 +20,7 @@ import type {
 
 const CATEGORY_COLORS: Record<ExpenseCategory, string> = {
   salaries: 'var(--chart-revenue)',
-  inventory_supplies: 'var(--chart-net)',
+  inventory_supplies: 'var(--chart-aging-1)',
   rent_utilities: 'var(--chart-aging-2)',
   logistics_fuel: 'var(--chart-aging-3)',
   marketing_legal: 'var(--chart-aging-4)',
@@ -56,12 +56,21 @@ export function ExpenseCategoryChart({ data }: { data: ExpenseBreakdownPoint[] }
           layout="vertical"
           margin={{ top: 8, right: isRtl ? 6 : 16, left: isRtl ? 16 : 6, bottom: 4 }}
         >
-          <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" horizontal={false} />
+          <CartesianGrid
+            stroke="var(--chart-grid)"
+            strokeOpacity={0.6}
+            strokeDasharray="3 3"
+            horizontal={false}
+          />
           <XAxis
             type="number"
             reversed={isRtl}
             tickFormatter={(val: number) => formatCompactJodAxis(val, locale)}
-            tick={{ fontSize: 11, fill: 'var(--text-secondary)' }}
+            tick={{
+              fontSize: 11,
+              fill: 'var(--text-secondary)',
+              direction: isRtl ? 'rtl' : 'ltr',
+            }}
             axisLine={{ stroke: 'var(--border-default)' }}
             tickLine={false}
           />
@@ -80,6 +89,7 @@ export function ExpenseCategoryChart({ data }: { data: ExpenseBreakdownPoint[] }
             tickLine={false}
           />
           <Tooltip
+            cursor={{ fill: 'var(--chart-cursor)', radius: 6 }}
             content={({ active, payload, label }) => (
               <JodChartTooltip active={active} payload={payload} label={label} />
             )}
@@ -87,8 +97,10 @@ export function ExpenseCategoryChart({ data }: { data: ExpenseBreakdownPoint[] }
           <Bar
             dataKey="amount"
             name={t('reports.expensesTotal')}
-            radius={isRtl ? [4, 0, 0, 4] : [0, 4, 4, 0]}
-            maxBarSize={24}
+            background={{ fill: 'var(--chart-track)', radius: 6 }}
+            radius={[6, 6, 6, 6]}
+            minPointSize={4}
+            maxBarSize={20}
             isAnimationActive={false}
           >
             {chartData.map((entry) => (
@@ -121,7 +133,12 @@ export function StatusDistributionChart({ data }: { data: StatusBreakdownPoint[]
           data={chartData}
           margin={{ top: 10, right: isRtl ? 4 : 12, left: isRtl ? 12 : 4, bottom: 4 }}
         >
-          <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" vertical={false} />
+          <CartesianGrid
+            stroke="var(--chart-grid)"
+            strokeOpacity={0.6}
+            strokeDasharray="3 3"
+            vertical={false}
+          />
           <XAxis
             dataKey="label"
             reversed={isRtl}
@@ -131,13 +148,18 @@ export function StatusDistributionChart({ data }: { data: StatusBreakdownPoint[]
           />
           <YAxis
             orientation={isRtl ? 'right' : 'left'}
-            width={52}
+            width={60}
             tickFormatter={(val: number) => formatCompactJodAxis(val, locale)}
-            tick={{ fontSize: 11, fill: 'var(--text-secondary)' }}
+            tick={{
+              fontSize: 11,
+              fill: 'var(--text-secondary)',
+              direction: isRtl ? 'rtl' : 'ltr',
+            }}
             axisLine={false}
             tickLine={false}
           />
           <Tooltip
+            cursor={{ fill: 'var(--chart-cursor)', radius: 6 }}
             content={({ active, payload, label }) => (
               <JodChartTooltip active={active} payload={payload} label={label} />
             )}
@@ -145,7 +167,7 @@ export function StatusDistributionChart({ data }: { data: StatusBreakdownPoint[]
           <Bar
             dataKey="amount"
             name={t('reports.invoicedTotal')}
-            radius={[3, 3, 0, 0]}
+            radius={[6, 6, 0, 0]}
             maxBarSize={36}
             isAnimationActive={false}
           >

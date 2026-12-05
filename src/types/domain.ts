@@ -175,7 +175,7 @@ export interface DashboardSummary {
   range: DateRangePreset;
   kpis: {
     revenueFils: number;
-    revenueDeltaPercent: number;
+    paidCount: number;
     revenueSparkline: number[];
     outstandingFils: number;
     outstandingCount: number;
@@ -184,7 +184,6 @@ export interface DashboardSummary {
     overdueCount: number;
     overdueSparkline: number[];
     averageDaysToPay: number;
-    avgDaysDelta: number;
     avgDaysSparkline: number[];
   };
   cashFlow: CashFlowPoint[];

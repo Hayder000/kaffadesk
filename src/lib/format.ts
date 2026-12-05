@@ -66,7 +66,7 @@ export function formatDate(
   }).format(parsed);
 }
 
-export function formatPeriodLabel(period: string, locale: Locale): string {
+export function formatPeriodLabel(period: string, locale: Locale, includeYear = false): string {
   if (period.includes('-Q')) {
     const [year, qPart] = period.split('-Q');
     return locale === 'ar' ? `ر${qPart ?? ''} ${year ?? ''}` : `Q${qPart ?? ''} ${year ?? ''}`;
@@ -78,7 +78,7 @@ export function formatPeriodLabel(period: string, locale: Locale): string {
   const date = new Date(Date.UTC(year, month - 1, 15));
   return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-JO' : 'en-JO', {
     month: 'short',
-    year: '2-digit',
+    ...(includeYear ? { year: '2-digit' } : {}),
     numberingSystem: 'latn',
   }).format(date);
 }
@@ -86,8 +86,9 @@ export function formatPeriodLabel(period: string, locale: Locale): string {
 export function formatCompactJodAxis(jod: number, locale: Locale): string {
   const abs = Math.abs(jod);
   if (abs >= 1000) {
-    const kVal = formatNumber(jod / 1000, locale, 1);
-    return locale === 'ar' ? `${kVal} ألف` : `${kVal}k`;
+    const kVal = Math.round(jod / 1000);
+    const formatted = formatNumber(kVal, locale, 0);
+    return locale === 'ar' ? `${formatted} ألف` : `${formatted}k`;
   }
-  return formatNumber(jod, locale, 0);
+  return formatNumber(Math.round(jod), locale, 0);
 }

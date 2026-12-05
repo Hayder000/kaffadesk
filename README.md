@@ -2,7 +2,8 @@
 
 **Bilingual (Arabic-first RTL & English LTR) invoicing and cash-flow dashboard for small businesses in Jordan — static SPA with role-based access, 3-decimal JOD accounting, and color-blind-safe analytics.**
 
-> **Live Demo:** `[Deployment URL pending — Cloudflare Pages]`  
+> **Live Demo:** https://kaffadesk.pages.dev  
+> **Repository:** https://github.com/Hayder000/kaffadesk  
 > **Demo Mode Notice:** **KaffaDesk (`كفّة ديسك`)** is a fictional SaaS demonstration. The sample business (**Nabd Technical Supplies LLC / شركة نبض للتوريدات التقنية**), 40 customers, 150 invoices, 96 expense records, tax numbers, and `+962 70 000 xxxx` phone numbers are synthetic local data stored in `localStorage`. No real billing, tax filing, or payment processing occurs.
 
 ---
@@ -85,7 +86,7 @@ pnpm exec playwright test
 
 ## Static Hosting ($0 Tier)
 
-`pnpm build` outputs a static SPA bundle to `dist/` alongside `public/_redirects` (`/* /index.html 200`) and `public/_headers` so deep links (e.g. `/invoices/inv-0042`, `/customers/cust-005`) resolve cleanly after browser refresh on **Cloudflare Pages** or **Netlify**.
+`pnpm build` outputs a static SPA bundle to `dist/` alongside `public/_headers` (omitting `404.html` so Cloudflare Pages serves `/index.html` automatically for SPA deep links such as `/invoices/inv-0042` or `/customers/cust-005`).
 
 ## Credits
 

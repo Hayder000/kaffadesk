@@ -176,9 +176,9 @@ Charts and status badges avoid red/green-only encoding by pairing **distinct hue
 
 - **$0 Static Hosting:** Vite compiles pure static HTML/JS/CSS into `dist/`. Zero Node runtime, zero server actions, zero paid databases, zero secret keys in the repo.
 - **SPA Fallback on Static Hosts:**
-  - `public/_redirects` includes `/* /index.html 200` (supported by Netlify and Cloudflare Pages) and no `404.html` is emitted so Cloudflare Pages automatically serves `index.html` on deep-link refreshes (e.g. `/invoices/KD-2026-0042`, `/customers/cust-008`).
+  - `dist/` omits `404.html` so **Cloudflare Pages** automatically serves `/index.html` (`200 OK`) on deep-link refreshes (e.g. `/invoices/inv-0042`, `/customers/cust-008`) without `_redirects` loop errors.
   - `public/_headers` configures security headers (`X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`) and immutable caching on `/assets/*`.
-  - Locally tested with `pnpm dlx serve -s dist -l 4173` (`-s` single-page app fallback flag).
+  - Locally tested with `pnpm exec serve -s dist -l 4173` (`-s` single-page app fallback flag).
 - **Demo Mode & Persistence:** Every write (create invoice, edit status, bulk update, customer edit, settings update) persists to `localStorage` (`kaffadesk_db_v1`, `kaffadesk_session_v1`, `kaffadesk_prefs_v1`). A permanent subtle **Demo Mode** bar and Settings **Reset Demo Data** button allow instant state recovery.
 
 ---
@@ -305,7 +305,7 @@ Project4/
 │   └── screenshots/              # Mobile/desktop screenshots for README
 ├── public/
 │   ├── _headers                  # Security + asset caching headers
-│   ├── _redirects                # /* /index.html 200 SPA fallback
+│   ├── robots.txt                # Crawler allow rules
 │   └── favicon.svg               # Custom geometric KaffaDesk mark
 ├── src/
 │   ├── app/

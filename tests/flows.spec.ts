@@ -163,9 +163,13 @@ test.describe('KaffaDesk core flows', () => {
 
   test('keeps columns menu open for multi-toggle, toggles customer select closed, and uses compact checkboxes', async ({
     page,
-  }) => {
+  }, info) => {
     await signInAsOwner(page);
     await page.goto('/invoices');
+
+    // Date range inputs must display visible From/To labels
+    await expect(page.getByLabel(/من تاريخ|From date/)).toBeVisible();
+    await expect(page.getByLabel(/إلى تاريخ|To date/)).toBeVisible();
 
     // Verify customer select closes cleanly when clicking trigger area again
     const customerTrigger = page.locator(
@@ -184,9 +188,22 @@ test.describe('KaffaDesk core flows', () => {
     await page.waitForTimeout(320);
     await expect(page.getByRole('listbox')).toHaveCount(0);
 
-    // Verify Columns menu stays open when toggling multiple checkboxes, then closes on Done
+    // Verify customer filter actually narrows invoice count & updates list
+    await customerTrigger.click();
+    await page.getByRole('option').nth(1).click();
+    await expect(page).toHaveURL(/customerId=/);
+    await expect(
+      page.getByText(/عرض 1|· [1-9] فاتورة|· [1-9] invoices|صفحة 1 من 1 ·/).first(),
+    ).toBeVisible();
+
+    // Verify Columns menu stays open when toggling multiple checkboxes, allows scrolling while open, and updates mobile cards too
     await page.getByRole('button', { name: /الأعمدة|Columns/ }).click();
     const menu = page.getByRole('menu');
+    await expect(menu).toBeVisible();
+
+    // Page can still scroll while Columns menu is open (non-modal)
+    await page.evaluate(() => window.scrollTo(0, 120));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
     await expect(menu).toBeVisible();
 
     const issueDateItem = menu.getByRole('menuitemcheckbox', {
@@ -205,6 +222,12 @@ test.describe('KaffaDesk core flows', () => {
 
     await menu.getByRole('menuitem', { name: /تم|Done/ }).click();
     await expect(menu).toHaveCount(0);
+
+    if (info.project.name.startsWith('Mobile')) {
+      const mobileCard = page.getByTestId('mobile-invoice-card').first();
+      await expect(mobileCard).toBeVisible();
+      await expect(mobileCard.getByText(/تاريخ الاستحقاق:|Due Date:/)).toHaveCount(0);
+    }
 
     // Verify invoice multi-select checkboxes stay visually compact (< 24px) across desktop & mobile
     const visibleCheckbox = page.locator('[role="checkbox"]:visible').first();

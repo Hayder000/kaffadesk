@@ -10,6 +10,7 @@ import {
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
+  Calendar,
   CheckCircle2,
   Columns3,
   Download,
@@ -520,7 +521,7 @@ export function InvoicesPage() {
         </div>
 
         {/* Search + Customer + Dates + Columns */}
-        <div className="grid grid-cols-1 gap-2.5 md:grid-cols-12">
+        <div className="grid grid-cols-1 gap-2.5 md:grid-cols-12 md:items-end">
           <div className="relative md:col-span-4">
             <Search
               className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
@@ -556,24 +557,54 @@ export function InvoicesPage() {
             </Select>
           </div>
 
-          <div className="md:col-span-2">
-            <Input
-              type="date"
-              dir="ltr"
-              aria-label={t('invoices.dateFrom')}
-              value={activeQuery.dateFrom}
-              onChange={(e) => updateUrlSearch({ dateFrom: e.target.value || undefined })}
-            />
-          </div>
+          <div className="grid grid-cols-2 gap-2.5 md:col-span-4 md:grid-cols-2">
+            <div>
+              <label
+                htmlFor="filter-date-from"
+                className="mb-1 flex items-center gap-1 text-[11px] font-medium text-[var(--text-secondary)]"
+              >
+                <Calendar className="h-3 w-3 shrink-0" aria-hidden="true" />
+                <span>{t('invoices.dateFrom')}</span>
+              </label>
+              <div className="relative">
+                <Input
+                  id="filter-date-from"
+                  type="date"
+                  dir="ltr"
+                  value={activeQuery.dateFrom}
+                  onChange={(e) => updateUrlSearch({ dateFrom: e.target.value || undefined })}
+                  className="pe-8 md:pe-3"
+                />
+                <Calendar
+                  className="pointer-events-none absolute end-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)] md:hidden"
+                  aria-hidden="true"
+                />
+              </div>
+            </div>
 
-          <div className="md:col-span-2">
-            <Input
-              type="date"
-              dir="ltr"
-              aria-label={t('invoices.dateTo')}
-              value={activeQuery.dateTo}
-              onChange={(e) => updateUrlSearch({ dateTo: e.target.value || undefined })}
-            />
+            <div>
+              <label
+                htmlFor="filter-date-to"
+                className="mb-1 flex items-center gap-1 text-[11px] font-medium text-[var(--text-secondary)]"
+              >
+                <Calendar className="h-3 w-3 shrink-0" aria-hidden="true" />
+                <span>{t('invoices.dateTo')}</span>
+              </label>
+              <div className="relative">
+                <Input
+                  id="filter-date-to"
+                  type="date"
+                  dir="ltr"
+                  value={activeQuery.dateTo}
+                  onChange={(e) => updateUrlSearch({ dateTo: e.target.value || undefined })}
+                  className="pe-8 md:pe-3"
+                />
+                <Calendar
+                  className="pointer-events-none absolute end-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)] md:hidden"
+                  aria-hidden="true"
+                />
+              </div>
+            </div>
           </div>
 
           <div className="flex items-center justify-end gap-1.5 md:col-span-1">
@@ -755,9 +786,18 @@ export function InvoicesPage() {
           <div className="space-y-2.5 md:hidden">
             {rows.map((inv) => {
               const checked = Boolean(rowSelection[inv.id]);
+              const showCustomer = columnVisibility.customer !== false;
+              const showIssueDate = columnVisibility.issueDate !== false;
+              const showDueDate = columnVisibility.dueDate !== false;
+              const showStatus = columnVisibility.status !== false;
+              const showTaxRate = columnVisibility.taxRatePercent !== false;
+              const showTotal = columnVisibility.totalFils !== false;
+              const showMetaRow = showIssueDate || showDueDate || showTaxRate || showTotal;
+
               return (
                 <article
                   key={inv.id}
+                  data-testid="mobile-invoice-card"
                   className={cn(
                     'rounded-lg border bg-[var(--bg-surface)] p-3.5 transition-colors',
                     checked
@@ -785,26 +825,52 @@ export function InvoicesPage() {
                         >
                           <bdi dir="ltr">{inv.invoiceNumber}</bdi>
                         </Link>
-                        <div className="mt-0.5 truncate text-xs font-medium text-[var(--text-primary)]">
-                          {locale === 'ar' ? inv.customerNameAr : inv.customerNameEn}
-                        </div>
+                        {showCustomer ? (
+                          <div className="mt-0.5 truncate text-xs font-medium text-[var(--text-primary)]">
+                            {locale === 'ar' ? inv.customerNameAr : inv.customerNameEn}
+                          </div>
+                        ) : null}
                       </div>
                     </div>
-                    <StatusBadge status={inv.status} />
+                    {showStatus ? <StatusBadge status={inv.status} /> : null}
                   </div>
 
-                  <div className="mt-3 flex items-center justify-between border-t border-[var(--border-default)] pt-2.5">
-                    <div className="text-xs text-[var(--text-secondary)]">
-                      <span>{t('invoices.columnsMap.dueDate')}: </span>
-                      <span className="num-tabular">
-                        {formatDate(inv.dueDate, locale, 'short')}
-                      </span>
+                  {showMetaRow ? (
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-t border-[var(--border-default)] pt-2.5">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--text-secondary)]">
+                        {showIssueDate ? (
+                          <span>
+                            <span>{t('invoices.columnsMap.issueDate')}: </span>
+                            <span className="num-tabular">
+                              {formatDate(inv.issueDate, locale, 'short')}
+                            </span>
+                          </span>
+                        ) : null}
+                        {showDueDate ? (
+                          <span>
+                            <span>{t('invoices.columnsMap.dueDate')}: </span>
+                            <span className="num-tabular">
+                              {formatDate(inv.dueDate, locale, 'short')}
+                            </span>
+                          </span>
+                        ) : null}
+                        {showTaxRate ? (
+                          <span>
+                            <span>{t('invoices.columnsMap.taxRate')}: </span>
+                            <bdi dir="ltr" className="num-tabular">
+                              {inv.taxRatePercent}%
+                            </bdi>
+                          </span>
+                        ) : null}
+                      </div>
+                      {showTotal ? (
+                        <JodAmount
+                          fils={inv.totalFils}
+                          className="ms-auto text-sm font-bold text-[var(--text-primary)]"
+                        />
+                      ) : null}
                     </div>
-                    <JodAmount
-                      fils={inv.totalFils}
-                      className="text-sm font-bold text-[var(--text-primary)]"
-                    />
-                  </div>
+                  ) : null}
 
                   <div className="mt-2.5 flex items-center justify-end gap-2">
                     {permissions.canChangeInvoiceStatus &&

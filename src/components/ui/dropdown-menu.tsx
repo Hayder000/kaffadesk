@@ -2,35 +2,32 @@ import * as React from 'react';
 import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
 import { cn } from '@/lib/utils';
 
-interface DropdownControlState {
-  isOpen: boolean;
-  markOutsideDismiss: () => void;
+interface DropdownControlApi {
+  registerTrigger: (node: HTMLElement | null) => void;
+  registerContent: (node: HTMLDivElement | null) => void;
+  onTriggerPointerDown: (pointerType: string) => void;
+  onTriggerKeyDown: () => void;
+  onTriggerClick: () => void;
 }
 
-const DropdownMenuControlContext = React.createContext<DropdownControlState>({
-  isOpen: false,
-  markOutsideDismiss: () => {},
-});
+const DropdownMenuControlContext = React.createContext<DropdownControlApi | null>(null);
 
 export function DropdownMenu({
   open: controlledOpen,
   onOpenChange,
   defaultOpen = false,
+  modal = false,
   ...props
 }: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Root>) {
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
-  const lastDismissedAtRef = React.useRef(0);
+  const triggerElRef = React.useRef<HTMLElement | null>(null);
+  const contentElRef = React.useRef<HTMLDivElement | null>(null);
+  const lastPointerTypeRef = React.useRef('mouse');
+  const suppressTouchPointerToggleRef = React.useRef(false);
   const isOpen = controlledOpen ?? uncontrolledOpen;
 
-  const markOutsideDismiss = React.useCallback(() => {
-    lastDismissedAtRef.current = performance.now();
-  }, []);
-
-  const handleOpenChange = React.useCallback(
+  const setOpen = React.useCallback(
     (nextOpen: boolean) => {
-      if (nextOpen && performance.now() - lastDismissedAtRef.current < 280) {
-        return;
-      }
       if (controlledOpen === undefined) {
         setUncontrolledOpen(nextOpen);
       }
@@ -39,19 +36,140 @@ export function DropdownMenu({
     [controlledOpen, onOpenChange],
   );
 
-  const contextValue = React.useMemo(
-    () => ({ isOpen, markOutsideDismiss }),
-    [isOpen, markOutsideDismiss],
+  const handleRootOpenChange = React.useCallback(
+    (nextOpen: boolean) => {
+      // Ignore Radix's immediate pointerdown toggle on touch so scroll-swiping across a trigger never pops it open
+      if (suppressTouchPointerToggleRef.current) {
+        suppressTouchPointerToggleRef.current = false;
+        return;
+      }
+      setOpen(nextOpen);
+    },
+    [setOpen],
+  );
+
+  const registerTrigger = React.useCallback((node: HTMLElement | null) => {
+    triggerElRef.current = node;
+  }, []);
+
+  const registerContent = React.useCallback((node: HTMLDivElement | null) => {
+    contentElRef.current = node;
+  }, []);
+
+  const onTriggerPointerDown = React.useCallback((pointerType: string) => {
+    lastPointerTypeRef.current = pointerType;
+    if (pointerType !== 'mouse') {
+      suppressTouchPointerToggleRef.current = true;
+    }
+  }, []);
+
+  const onTriggerKeyDown = React.useCallback(() => {
+    lastPointerTypeRef.current = 'keyboard';
+    suppressTouchPointerToggleRef.current = false;
+  }, []);
+
+  const onTriggerClick = React.useCallback(() => {
+    if (lastPointerTypeRef.current !== 'mouse' && lastPointerTypeRef.current !== 'keyboard') {
+      setOpen(!isOpen);
+    }
+  }, [isOpen, setOpen]);
+
+  // When non-modal, close only on genuine outside taps (not drag-scrolls) while allowing free scrolling
+  React.useEffect(() => {
+    if (!isOpen || modal) return;
+
+    let startPoint: { x: number; y: number } | null = null;
+
+    const onPointerDown = (e: PointerEvent) => {
+      startPoint = { x: e.clientX, y: e.clientY };
+    };
+
+    const onPointerUp = (e: PointerEvent) => {
+      const origin = startPoint;
+      startPoint = null;
+      if (!origin) return;
+
+      const moved = Math.hypot(e.clientX - origin.x, e.clientY - origin.y);
+      if (moved > 10) return;
+
+      const target = e.target as Node | null;
+      if (!target) return;
+      if (contentElRef.current?.contains(target)) return;
+      if (triggerElRef.current?.contains(target)) return;
+
+      setOpen(false);
+    };
+
+    document.addEventListener('pointerdown', onPointerDown, true);
+    document.addEventListener('pointerup', onPointerUp, true);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown, true);
+      document.removeEventListener('pointerup', onPointerUp, true);
+    };
+  }, [isOpen, modal, setOpen]);
+
+  const contextValue = React.useMemo<DropdownControlApi>(
+    () => ({
+      registerTrigger,
+      registerContent,
+      onTriggerPointerDown,
+      onTriggerKeyDown,
+      onTriggerClick,
+    }),
+    [registerTrigger, registerContent, onTriggerPointerDown, onTriggerKeyDown, onTriggerClick],
   );
 
   return (
     <DropdownMenuControlContext.Provider value={contextValue}>
-      <DropdownMenuPrimitive.Root open={isOpen} onOpenChange={handleOpenChange} {...props} />
+      <DropdownMenuPrimitive.Root
+        open={isOpen}
+        onOpenChange={handleRootOpenChange}
+        modal={modal}
+        {...props}
+      />
     </DropdownMenuControlContext.Provider>
   );
 }
 
-export const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
+export const DropdownMenuTrigger = React.forwardRef<
+  React.ElementRef<typeof DropdownMenuPrimitive.Trigger>,
+  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Trigger>
+>(({ onPointerDown, onClick, onKeyDown, ...props }, ref) => {
+  const ctx = React.useContext(DropdownMenuControlContext);
+
+  const composedRef = React.useCallback(
+    (node: React.ElementRef<typeof DropdownMenuPrimitive.Trigger> | null) => {
+      ctx?.registerTrigger(node);
+      if (typeof ref === 'function') {
+        ref(node);
+      } else if (ref) {
+        ref.current = node;
+      }
+    },
+    [ctx, ref],
+  );
+
+  return (
+    <DropdownMenuPrimitive.Trigger
+      ref={composedRef}
+      onPointerDown={(e) => {
+        ctx?.onTriggerPointerDown(e.pointerType);
+        onPointerDown?.(e);
+      }}
+      onKeyDown={(e) => {
+        ctx?.onTriggerKeyDown();
+        onKeyDown?.(e);
+      }}
+      onClick={(e) => {
+        ctx?.onTriggerClick();
+        onClick?.(e);
+      }}
+      {...props}
+    />
+  );
+});
+DropdownMenuTrigger.displayName = DropdownMenuPrimitive.Trigger.displayName;
+
 export const DropdownMenuGroup = DropdownMenuPrimitive.Group;
 
 export const DropdownMenuContent = React.forwardRef<
@@ -63,32 +181,47 @@ export const DropdownMenuContent = React.forwardRef<
       className,
       sideOffset = 6,
       collisionPadding = { top: 16, bottom: 72, left: 12, right: 12 },
+      onPointerDownOutside,
+      onFocusOutside,
       ...props
     },
     ref,
   ) => {
-    const { isOpen, markOutsideDismiss } = React.useContext(DropdownMenuControlContext);
+    const ctx = React.useContext(DropdownMenuControlContext);
+
+    const composedRef = React.useCallback(
+      (node: React.ElementRef<typeof DropdownMenuPrimitive.Content> | null) => {
+        ctx?.registerContent(node);
+        if (typeof ref === 'function') {
+          ref(node);
+        } else if (ref) {
+          ref.current = node;
+        }
+      },
+      [ctx, ref],
+    );
+
     return (
       <DropdownMenuPrimitive.Portal>
-        <>
-          {isOpen ? (
-            <div
-              aria-hidden="true"
-              onPointerDown={markOutsideDismiss}
-              className="pointer-events-auto fixed inset-0 z-40 cursor-pointer"
-            />
-          ) : null}
-          <DropdownMenuPrimitive.Content
-            ref={ref}
-            sideOffset={sideOffset}
-            collisionPadding={collisionPadding}
-            className={cn(
-              'z-50 max-h-[min(22rem,var(--radix-dropdown-menu-content-available-height))] min-w-[11rem] overflow-y-auto overscroll-contain rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] p-1 text-[var(--text-primary)] shadow-md',
-              className,
-            )}
-            {...props}
-          />
-        </>
+        <DropdownMenuPrimitive.Content
+          ref={composedRef}
+          sideOffset={sideOffset}
+          collisionPadding={collisionPadding}
+          onPointerDownOutside={(e) => {
+            // Keep open while dragging/scrolling outside; genuine tap outside is handled in pointerup
+            e.preventDefault();
+            onPointerDownOutside?.(e);
+          }}
+          onFocusOutside={(e) => {
+            e.preventDefault();
+            onFocusOutside?.(e);
+          }}
+          className={cn(
+            'z-50 max-h-[min(22rem,var(--radix-dropdown-menu-content-available-height))] min-w-[11rem] touch-pan-y overflow-y-auto overscroll-contain rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] p-1 text-[var(--text-primary)] shadow-md',
+            className,
+          )}
+          {...props}
+        />
       </DropdownMenuPrimitive.Portal>
     );
   },

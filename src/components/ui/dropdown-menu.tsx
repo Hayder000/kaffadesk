@@ -2,26 +2,97 @@ import * as React from 'react';
 import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
 import { cn } from '@/lib/utils';
 
-export const DropdownMenu = DropdownMenuPrimitive.Root;
+interface DropdownControlState {
+  isOpen: boolean;
+  markOutsideDismiss: () => void;
+}
+
+const DropdownMenuControlContext = React.createContext<DropdownControlState>({
+  isOpen: false,
+  markOutsideDismiss: () => {},
+});
+
+export function DropdownMenu({
+  open: controlledOpen,
+  onOpenChange,
+  defaultOpen = false,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Root>) {
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
+  const lastDismissedAtRef = React.useRef(0);
+  const isOpen = controlledOpen ?? uncontrolledOpen;
+
+  const markOutsideDismiss = React.useCallback(() => {
+    lastDismissedAtRef.current = performance.now();
+  }, []);
+
+  const handleOpenChange = React.useCallback(
+    (nextOpen: boolean) => {
+      if (nextOpen && performance.now() - lastDismissedAtRef.current < 280) {
+        return;
+      }
+      if (controlledOpen === undefined) {
+        setUncontrolledOpen(nextOpen);
+      }
+      onOpenChange?.(nextOpen);
+    },
+    [controlledOpen, onOpenChange],
+  );
+
+  const contextValue = React.useMemo(
+    () => ({ isOpen, markOutsideDismiss }),
+    [isOpen, markOutsideDismiss],
+  );
+
+  return (
+    <DropdownMenuControlContext.Provider value={contextValue}>
+      <DropdownMenuPrimitive.Root open={isOpen} onOpenChange={handleOpenChange} {...props} />
+    </DropdownMenuControlContext.Provider>
+  );
+}
+
 export const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
 export const DropdownMenuGroup = DropdownMenuPrimitive.Group;
 
 export const DropdownMenuContent = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content>
->(({ className, sideOffset = 6, ...props }, ref) => (
-  <DropdownMenuPrimitive.Portal>
-    <DropdownMenuPrimitive.Content
-      ref={ref}
-      sideOffset={sideOffset}
-      className={cn(
-        'z-50 min-w-[11rem] overflow-hidden rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] p-1 text-[var(--text-primary)] shadow-md',
-        className,
-      )}
-      {...props}
-    />
-  </DropdownMenuPrimitive.Portal>
-));
+>(
+  (
+    {
+      className,
+      sideOffset = 6,
+      collisionPadding = { top: 16, bottom: 72, left: 12, right: 12 },
+      ...props
+    },
+    ref,
+  ) => {
+    const { isOpen, markOutsideDismiss } = React.useContext(DropdownMenuControlContext);
+    return (
+      <DropdownMenuPrimitive.Portal>
+        <>
+          {isOpen ? (
+            <div
+              aria-hidden="true"
+              onPointerDown={markOutsideDismiss}
+              className="pointer-events-auto fixed inset-0 z-40 cursor-pointer"
+            />
+          ) : null}
+          <DropdownMenuPrimitive.Content
+            ref={ref}
+            sideOffset={sideOffset}
+            collisionPadding={collisionPadding}
+            className={cn(
+              'z-50 max-h-[min(22rem,var(--radix-dropdown-menu-content-available-height))] min-w-[11rem] overflow-y-auto overscroll-contain rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] p-1 text-[var(--text-primary)] shadow-md',
+              className,
+            )}
+            {...props}
+          />
+        </>
+      </DropdownMenuPrimitive.Portal>
+    );
+  },
+);
 DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName;
 
 export const DropdownMenuItem = React.forwardRef<

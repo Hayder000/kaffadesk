@@ -256,9 +256,9 @@ html[dir='rtl'] .kd-sheet-end {
 
 @media (pointer: coarse) {
   .touch-target,
-  button:not(.sr-only),
-  a:not(.sr-only),
-  [role='button']:not(.sr-only),
+  button:not(.sr-only):not([data-dense-ignore='true']),
+  a:not(.sr-only):not([data-dense-ignore='true']),
+  [role='button']:not(.sr-only):not([data-dense-ignore='true']),
   [role='tab'] {
     min-height: 45px;
     min-width: 45px;

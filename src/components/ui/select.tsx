@@ -3,7 +3,56 @@ import * as SelectPrimitive from '@radix-ui/react-select';
 import { Check, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-export const Select = SelectPrimitive.Root;
+interface SelectControlState {
+  isOpen: boolean;
+  markOutsideDismiss: () => void;
+}
+
+const SelectControlContext = React.createContext<SelectControlState>({
+  isOpen: false,
+  markOutsideDismiss: () => {},
+});
+
+export function Select({
+  open: controlledOpen,
+  onOpenChange,
+  defaultOpen = false,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof SelectPrimitive.Root>) {
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
+  const lastDismissedAtRef = React.useRef(0);
+  const isOpen = controlledOpen ?? uncontrolledOpen;
+
+  const markOutsideDismiss = React.useCallback(() => {
+    lastDismissedAtRef.current = performance.now();
+  }, []);
+
+  const handleOpenChange = React.useCallback(
+    (nextOpen: boolean) => {
+      // Prevent touch click-through right after an outside tap (e.g. tapping the trigger) closes the select
+      if (nextOpen && performance.now() - lastDismissedAtRef.current < 280) {
+        return;
+      }
+      if (controlledOpen === undefined) {
+        setUncontrolledOpen(nextOpen);
+      }
+      onOpenChange?.(nextOpen);
+    },
+    [controlledOpen, onOpenChange],
+  );
+
+  const contextValue = React.useMemo(
+    () => ({ isOpen, markOutsideDismiss }),
+    [isOpen, markOutsideDismiss],
+  );
+
+  return (
+    <SelectControlContext.Provider value={contextValue}>
+      <SelectPrimitive.Root open={isOpen} onOpenChange={handleOpenChange} {...props} />
+    </SelectControlContext.Provider>
+  );
+}
+
 export const SelectGroup = SelectPrimitive.Group;
 export const SelectValue = SelectPrimitive.Value;
 
@@ -30,22 +79,48 @@ SelectTrigger.displayName = SelectPrimitive.Trigger.displayName;
 export const SelectContent = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content>
->(({ className, children, position = 'popper', ...props }, ref) => (
-  <SelectPrimitive.Portal>
-    <SelectPrimitive.Content
-      ref={ref}
-      position={position}
-      className={cn(
-        'relative z-50 max-h-72 min-w-[8rem] overflow-hidden rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-md',
-        position === 'popper' && 'w-[var(--radix-select-trigger-width)]',
-        className,
-      )}
-      {...props}
-    >
-      <SelectPrimitive.Viewport className="p-1">{children}</SelectPrimitive.Viewport>
-    </SelectPrimitive.Content>
-  </SelectPrimitive.Portal>
-));
+>(
+  (
+    {
+      className,
+      children,
+      position = 'popper',
+      collisionPadding = { top: 16, bottom: 72, left: 12, right: 12 },
+      ...props
+    },
+    ref,
+  ) => {
+    const { isOpen, markOutsideDismiss } = React.useContext(SelectControlContext);
+    return (
+      <SelectPrimitive.Portal>
+        <>
+          {isOpen ? (
+            <div
+              aria-hidden="true"
+              onPointerDown={markOutsideDismiss}
+              className="pointer-events-auto fixed inset-0 z-40 cursor-pointer"
+            />
+          ) : null}
+          <SelectPrimitive.Content
+            ref={ref}
+            position={position}
+            collisionPadding={collisionPadding}
+            className={cn(
+              'relative z-50 max-h-[min(18rem,var(--radix-select-content-available-height))] min-w-[8rem] overflow-hidden rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-md',
+              position === 'popper' && 'w-[var(--radix-select-trigger-width)]',
+              className,
+            )}
+            {...props}
+          >
+            <SelectPrimitive.Viewport className="max-h-[min(18rem,var(--radix-select-content-available-height))] touch-pan-y overflow-y-auto overscroll-contain p-1">
+              {children}
+            </SelectPrimitive.Viewport>
+          </SelectPrimitive.Content>
+        </>
+      </SelectPrimitive.Portal>
+    );
+  },
+);
 SelectContent.displayName = SelectPrimitive.Content.displayName;
 
 export const SelectItem = React.forwardRef<

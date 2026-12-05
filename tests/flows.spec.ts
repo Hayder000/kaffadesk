@@ -160,4 +160,57 @@ test.describe('KaffaDesk core flows', () => {
     await expect(drawer).toBeVisible();
     await expect(drawer.getByRole('button', { name: /تصدير CSV|Export CSV/ })).toBeVisible();
   });
+
+  test('keeps columns menu open for multi-toggle, toggles customer select closed, and uses compact checkboxes', async ({
+    page,
+  }) => {
+    await signInAsOwner(page);
+    await page.goto('/invoices');
+
+    // Verify customer select closes cleanly when clicking trigger area again
+    const customerTrigger = page.locator(
+      'button[aria-label="العميل"], button[aria-label="Customer"]',
+    );
+    await customerTrigger.scrollIntoViewIfNeeded();
+    await expect(customerTrigger).toBeVisible();
+    await customerTrigger.click();
+    await expect(page.getByRole('listbox')).toBeVisible();
+    const box = await customerTrigger.boundingBox();
+    expect(box).not.toBeNull();
+    if (box) {
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    }
+    await expect(page.getByRole('listbox')).toHaveCount(0);
+    await page.waitForTimeout(320);
+    await expect(page.getByRole('listbox')).toHaveCount(0);
+
+    // Verify Columns menu stays open when toggling multiple checkboxes, then closes on Done
+    await page.getByRole('button', { name: /الأعمدة|Columns/ }).click();
+    const menu = page.getByRole('menu');
+    await expect(menu).toBeVisible();
+
+    const issueDateItem = menu.getByRole('menuitemcheckbox', {
+      name: /تاريخ الإصدار|Issue Date/,
+    });
+    const dueDateItem = menu.getByRole('menuitemcheckbox', {
+      name: /تاريخ الاستحقاق|Due Date/,
+    });
+    await issueDateItem.click();
+    await expect(menu).toBeVisible();
+    await expect(issueDateItem).toHaveAttribute('aria-checked', 'false');
+
+    await dueDateItem.click();
+    await expect(menu).toBeVisible();
+    await expect(dueDateItem).toHaveAttribute('aria-checked', 'false');
+
+    await menu.getByRole('menuitem', { name: /تم|Done/ }).click();
+    await expect(menu).toHaveCount(0);
+
+    // Verify invoice multi-select checkboxes stay visually compact (< 24px) across desktop & mobile
+    const visibleCheckbox = page.locator('[role="checkbox"]:visible').first();
+    await expect(visibleCheckbox).toBeVisible();
+    const cbBox = await visibleCheckbox.boundingBox();
+    expect(cbBox?.width).toBeLessThanOrEqual(24);
+    expect(cbBox?.height).toBeLessThanOrEqual(24);
+  });
 });

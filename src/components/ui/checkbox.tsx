@@ -11,9 +11,9 @@ export const Checkbox = React.forwardRef<
     ref={ref}
     data-dense-ignore="true"
     className={cn(
-      'peer relative inline-flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border border-[var(--border-strong)] bg-[var(--bg-surface)] transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-[var(--accent-primary)] data-[state=checked]:bg-[var(--accent-primary)] data-[state=checked]:text-[var(--accent-foreground)]',
-      // Enlarge invisible touch target on coarse pointers without altering visual 16px density
-      'before:absolute before:-inset-3 before:content-[""] pointer-coarse:before:-inset-3',
+      'peer relative inline-flex h-[18px] w-[18px] shrink-0 cursor-pointer items-center justify-center rounded-[4px] border border-[var(--border-strong)] bg-[var(--bg-surface)] transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-[var(--accent-primary)] data-[state=checked]:bg-[var(--accent-primary)] data-[state=checked]:text-[var(--accent-foreground)] sm:h-4 sm:w-4',
+      // Enlarge invisible touch target without altering visual density
+      'before:absolute before:-inset-3.5 before:content-[""]',
       className,
     )}
     {...props}

@@ -36,6 +36,7 @@ import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -602,12 +603,18 @@ export function InvoicesPage() {
                       <DropdownMenuCheckboxItem
                         key={col.id}
                         checked={col.getIsVisible()}
+                        onSelect={(event) => event.preventDefault()}
                         onCheckedChange={(val) => col.toggleVisibility(Boolean(val))}
                       >
                         {keyMap[col.id] ?? col.id}
                       </DropdownMenuCheckboxItem>
                     );
                   })}
+                <div className="sticky -bottom-1 -mx-1 mt-1 border-t border-[var(--border-default)] bg-[var(--bg-surface)] p-1">
+                  <DropdownMenuItem className="justify-center font-medium text-[var(--accent-ink)]">
+                    {t('common.done')}
+                  </DropdownMenuItem>
+                </div>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>

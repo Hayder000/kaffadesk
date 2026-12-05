@@ -121,7 +121,7 @@ export function CustomersPage() {
                     <Link
                       to="/customers/$customerId"
                       params={{ customerId: c.id }}
-                      className="block truncate text-sm font-semibold text-[var(--accent-primary)] hover:underline"
+                      className="block truncate text-sm font-semibold text-[var(--accent-ink)] hover:underline"
                     >
                       {locale === 'ar' ? c.nameAr : c.nameEn}
                     </Link>
@@ -201,7 +201,7 @@ export function CustomersPage() {
                       <Link
                         to="/customers/$customerId"
                         params={{ customerId: c.id }}
-                        className="block max-w-[16rem] truncate font-medium text-[var(--text-primary)] hover:text-[var(--accent-primary)] hover:underline"
+                        className="block max-w-[16rem] truncate font-medium text-[var(--text-primary)] hover:text-[var(--accent-ink)] hover:underline"
                       >
                         {locale === 'ar' ? c.nameAr : c.nameEn}
                       </Link>

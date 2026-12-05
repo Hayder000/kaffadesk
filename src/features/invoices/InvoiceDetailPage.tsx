@@ -276,7 +276,7 @@ export function InvoiceDetailPage({ invoiceId }: { invoiceId: string }) {
               <Link
                 to="/customers/$customerId"
                 params={{ customerId: inv.customerId }}
-                className="hover:text-[var(--accent-primary)] hover:underline"
+                className="hover:text-[var(--accent-ink)] hover:underline"
               >
                 {locale === 'ar' ? inv.customerNameAr : inv.customerNameEn}
               </Link>

@@ -226,7 +226,7 @@ export function LoginPage({ redirectTo }: { redirectTo?: string }) {
           <Card className="lg:col-span-7">
             <CardHeader>
               <div className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                <ShieldCheck className="h-4 w-4 text-[var(--accent-ink)]" aria-hidden="true" />
                 <CardTitle>{t('auth.credentialsTitle')}</CardTitle>
               </div>
               <CardDescription>{t('auth.rolePickerLabel')}</CardDescription>

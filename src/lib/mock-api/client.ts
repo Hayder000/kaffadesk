@@ -397,14 +397,20 @@ export const mockApi = {
       agingBuckets[bucketKey].count += 1;
     }
 
-    const prevHalfRev = cashFlow
-      .slice(0, Math.max(1, Math.floor(cashFlow.length / 2)))
-      .reduce((s, c) => s + c.revenueFils, 0);
-    const currHalfRev = cashFlow
-      .slice(Math.max(1, Math.floor(cashFlow.length / 2)))
-      .reduce((s, c) => s + c.revenueFils, 0);
+    const completedMonths = cashFlow.filter((c) => c.period !== DEMO_TODAY.slice(0, 7));
+    const halfIdx = Math.max(1, Math.floor(completedMonths.length / 2));
+    const prevSlice = completedMonths.slice(0, halfIdx);
+    const currSlice = completedMonths.slice(halfIdx);
+    const prevAvg =
+      prevSlice.length > 0
+        ? prevSlice.reduce((s, c) => s + c.revenueFils, 0) / prevSlice.length
+        : 0;
+    const currAvg =
+      currSlice.length > 0
+        ? currSlice.reduce((s, c) => s + c.revenueFils, 0) / currSlice.length
+        : 0;
     const revenueDeltaPercent =
-      prevHalfRev > 0 ? Math.round(((currHalfRev - prevHalfRev) / prevHalfRev) * 1000) / 10 : 8.4;
+      prevAvg > 0 ? Math.round(((currAvg - prevAvg) / prevAvg) * 1000) / 10 : 8.4;
 
     return {
       range,

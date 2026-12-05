@@ -18,7 +18,7 @@ const buttonVariants = cva(
           'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]',
         destructive:
           'bg-[#b91c1c] text-white hover:bg-[#991b1b] dark:bg-[#dc2626] dark:hover:bg-[#b91c1c]',
-        link: 'text-[var(--accent-primary)] underline-offset-4 hover:underline',
+        link: 'text-[var(--accent-ink)] underline-offset-4 hover:underline',
       },
       size: {
         default: 'h-9 px-3.5 py-2',

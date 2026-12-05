@@ -166,7 +166,7 @@ export function CustomerDetailPage({ customerId }: { customerId: string }) {
               <div className="text-[var(--text-secondary)]">{t('customers.phone')}</div>
               <a
                 href={`tel:${customer.phone.replace(/\s+/g, '')}`}
-                className="mt-0.5 inline-flex items-center gap-1.5 font-medium text-[var(--accent-primary)] hover:underline"
+                className="mt-0.5 inline-flex items-center gap-1.5 font-medium text-[var(--accent-ink)] hover:underline"
               >
                 <Phone className="h-3.5 w-3.5" aria-hidden="true" />
                 <bdi dir="ltr" className="font-mono-code">
@@ -232,7 +232,7 @@ export function CustomerDetailPage({ customerId }: { customerId: string }) {
                           <Link
                             to="/invoices/$invoiceId"
                             params={{ invoiceId: inv.id }}
-                            className="font-mono-code text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+                            className="font-mono-code text-xs font-semibold text-[var(--accent-ink)] hover:underline"
                           >
                             <bdi dir="ltr">{inv.invoiceNumber}</bdi>
                           </Link>

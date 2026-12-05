@@ -112,12 +112,12 @@ export function DashboardPage() {
                     <JodAmount fils={query.data.kpis.revenueFils} />
                   </div>
                 </div>
-                <div className="rounded-md bg-[var(--accent-soft)] p-2 text-[var(--accent-primary)]">
+                <div className="rounded-md bg-[var(--accent-soft)] p-2 text-[var(--accent-ink)]">
                   <TrendingUp className="h-4 w-4" aria-hidden="true" />
                 </div>
               </CardHeader>
               <CardContent className="space-y-2">
-                <Suspense fallback={<Skeleton className="h-11 w-full" />}>
+                <Suspense fallback={<Skeleton aria-busy="true" className="h-11 w-full" />}>
                   <SparklineChart
                     values={query.data.kpis.revenueSparkline}
                     color="var(--chart-revenue)"
@@ -150,7 +150,7 @@ export function DashboardPage() {
                 </div>
               </CardHeader>
               <CardContent className="space-y-2">
-                <Suspense fallback={<Skeleton className="h-11 w-full" />}>
+                <Suspense fallback={<Skeleton aria-busy="true" className="h-11 w-full" />}>
                   <SparklineChart
                     values={query.data.kpis.outstandingSparkline}
                     color="var(--chart-net)"
@@ -166,7 +166,7 @@ export function DashboardPage() {
                   <Link
                     to="/invoices"
                     search={{ status: 'sent' }}
-                    className="inline-flex items-center gap-0.5 font-medium text-[var(--accent-primary)] hover:underline"
+                    className="inline-flex items-center gap-0.5 font-medium text-[var(--accent-ink)] hover:underline"
                   >
                     <span>{t('common.view')}</span>
                     <ArrowUpRight className="h-3 w-3 rtl:-scale-x-100" aria-hidden="true" />
@@ -189,7 +189,7 @@ export function DashboardPage() {
                 </div>
               </CardHeader>
               <CardContent className="space-y-2">
-                <Suspense fallback={<Skeleton className="h-11 w-full" />}>
+                <Suspense fallback={<Skeleton aria-busy="true" className="h-11 w-full" />}>
                   <SparklineChart
                     values={query.data.kpis.overdueSparkline}
                     color="var(--chart-expense)"
@@ -233,7 +233,7 @@ export function DashboardPage() {
                 </div>
               </CardHeader>
               <CardContent className="space-y-2">
-                <Suspense fallback={<Skeleton className="h-11 w-full" />}>
+                <Suspense fallback={<Skeleton aria-busy="true" className="h-11 w-full" />}>
                   <SparklineChart
                     values={query.data.kpis.avgDaysSparkline}
                     color="var(--chart-aging-2)"
@@ -242,10 +242,11 @@ export function DashboardPage() {
                 </Suspense>
                 <div className="flex items-center justify-between text-[11px] text-[var(--text-secondary)]">
                   <span>{t('dashboard.targetBenchmark')}</span>
-                  <Badge variant="success">
+                  <Badge variant="success" className="gap-1">
                     <bdi dir="ltr" className="num-tabular">
-                      {formatNumber(query.data.kpis.avgDaysDelta, locale, 1)} {t('common.daysUnit')}
+                      {formatNumber(query.data.kpis.avgDaysDelta, locale, 1)}
                     </bdi>
+                    <span>{t('common.daysUnit')}</span>
                   </Badge>
                 </div>
               </CardContent>
@@ -260,7 +261,7 @@ export function DashboardPage() {
                 <CardDescription>{t('dashboard.cashFlowSubtitle')}</CardDescription>
               </CardHeader>
               <CardContent>
-                <Suspense fallback={<Skeleton className="h-72 w-full" />}>
+                <Suspense fallback={<Skeleton aria-busy="true" className="h-72 w-full" />}>
                   <CashFlowChart data={query.data.cashFlow} />
                 </Suspense>
               </CardContent>
@@ -272,7 +273,7 @@ export function DashboardPage() {
                 <CardDescription>{t('dashboard.agingSubtitle')}</CardDescription>
               </CardHeader>
               <CardContent>
-                <Suspense fallback={<Skeleton className="h-72 w-full" />}>
+                <Suspense fallback={<Skeleton aria-busy="true" className="h-72 w-full" />}>
                   <AgingChart data={query.data.aging} />
                 </Suspense>
               </CardContent>
@@ -311,7 +312,7 @@ export function DashboardPage() {
                               <Link
                                 to="/invoices/$invoiceId"
                                 params={{ invoiceId: act.entityId }}
-                                className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-primary)] hover:underline"
+                                className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-ink)] hover:underline"
                               >
                                 {t(`dashboard.activityTypes.${act.type}`, {
                                   label: act.entityLabel,
@@ -321,7 +322,7 @@ export function DashboardPage() {
                               <Link
                                 to="/customers/$customerId"
                                 params={{ customerId: act.entityId }}
-                                className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-primary)] hover:underline"
+                                className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-ink)] hover:underline"
                               >
                                 {t(`dashboard.activityTypes.${act.type}`, {
                                   label: act.entityLabel,

@@ -69,8 +69,13 @@ export function ExpenseCategoryChart({ data }: { data: ExpenseBreakdownPoint[] }
             type="category"
             dataKey="label"
             orientation={isRtl ? 'right' : 'left'}
-            width={136}
-            tick={{ fontSize: 11, fill: 'var(--text-primary)' }}
+            width={132}
+            tick={{
+              fontSize: 11,
+              fill: 'var(--text-primary)',
+              direction: isRtl ? 'rtl' : 'ltr',
+              textAnchor: 'end',
+            }}
             axisLine={false}
             tickLine={false}
           />
@@ -84,6 +89,7 @@ export function ExpenseCategoryChart({ data }: { data: ExpenseBreakdownPoint[] }
             name={t('reports.expensesTotal')}
             radius={isRtl ? [4, 0, 0, 4] : [0, 4, 4, 0]}
             maxBarSize={24}
+            isAnimationActive={false}
           >
             {chartData.map((entry) => (
               <Cell key={entry.category} fill={entry.color} />
@@ -141,6 +147,7 @@ export function StatusDistributionChart({ data }: { data: StatusBreakdownPoint[]
             name={t('reports.invoicedTotal')}
             radius={[3, 3, 0, 0]}
             maxBarSize={36}
+            isAnimationActive={false}
           >
             {chartData.map((entry) => (
               <Cell key={entry.status} fill={entry.color} />

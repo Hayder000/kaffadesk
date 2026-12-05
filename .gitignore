@@ -12,7 +12,6 @@ dist/
 cloudflare.txt
 *.local.txt
 
-
 # Testing artifacts
 test-results/
 playwright-report/

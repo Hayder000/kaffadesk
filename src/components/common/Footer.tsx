@@ -25,10 +25,7 @@ export function Footer() {
             rel="noopener noreferrer"
             className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2 py-1 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
           >
-            <MessageCircle
-              className="h-3.5 w-3.5 text-[var(--accent-primary)]"
-              aria-hidden="true"
-            />
+            <MessageCircle className="h-3.5 w-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
             <span>{t('footer.whatsappLabel')}</span>
             <bdi dir="ltr" className="font-mono-code text-[11px]">
               +962 70 000 0190

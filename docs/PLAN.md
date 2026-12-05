@@ -126,7 +126,8 @@ To stand clearly apart from the café (`#F4F6F2` olive/brass), tourism (`#1A1310
 | `--border-default` | `#E2E8F0` | `#283242` | 1px hairline ledger dividers |
 | `--text-primary` | `#0F172A` | `#F1F5F9` | Primary figures, headings, ledger rows (>14:1 contrast) |
 | `--text-secondary` | `#475569` | `#94A3B8` | Column headers, metadata, axis labels (>6:1 contrast) |
-| `--accent-primary` | `#1D4ED8` | `#3B82F6` | Primary Cobalt actions, active nav rail, focus rings |
+| `--accent-primary` | `#1D4ED8` | `#2563EB` | Primary Cobalt button fills, active nav border, focus rings (>=5.1:1 with white text) |
+| `--accent-ink` | `#1D4ED8` | `#60A5FA` | Link text, badge text, and accent icons (>7.5:1 contrast on dark surfaces) |
 | `--accent-foreground` | `#FFFFFF` | `#FFFFFF` | Text on primary accent fills (adjusted `#1D4ED8` / `#2563EB` for >=4.5:1) |
 | `--accent-soft` | `#EFF6FF` | `#172554` | Active row tint, selected filter washes |
 | `--demo-banner-bg` | `#FEF3C7` | `#2D2006` | Subtle Demo Mode notice surface (`#78350F` / `#FCD34D` ink) |
@@ -420,7 +421,7 @@ Project4/
 - **Verification:** `pnpm lint && pnpm typecheck && pnpm build`
 
 ### Milestone 5: Playwright Flow Tests, Mobile Safari/Chrome Pass, Quality Audits & README
-- [ ] **Scope:**
+- [x] **Scope:**
   - Configure `playwright.config.ts` (`dist/` served via `pnpm dlx serve -s dist -l 4173`) with `Mobile Safari`, `Mobile Safari small`, `Mobile Chrome`, and `Desktop Chrome` projects.
   - Implement `tests/flows.spec.ts` (sign in, URL table filtering, create invoice + optimistic toast/undo, switch language & role, deep-link refresh) and `tests/mobile.spec.ts` (overflow, >=16px inputs, >=44px tap targets on mobile, viewport meta, full-page screenshots at 320, 360, 390, and 430 px in `ar` and `en`).
   - Run quality, accessibility, SEO, and performance audits against the production `dist/` build, fix all high-severity findings, review all screenshots, and complete `README.md`.

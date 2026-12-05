@@ -106,7 +106,7 @@
     "agingTitle": "أعمار الذمم المدينة",
     "agingSubtitle": "الأرصدة غير المحصّلة حسب أيام التأخير عن الاستحقاق",
     "agingBuckets": {
-      "current": "جارية (غير مستحقة بعد)",
+      "current": "جارية",
       "days_1_30": "1–30 يوماً",
       "days_31_60": "31–60 يوماً",
       "days_61_90": "61–90 يوماً",
@@ -287,12 +287,12 @@
     "topCustomersTitle": "أكبر العملاء حسب حجم الفوترة",
     "exportReport": "تصدير التقرير CSV",
     "categories": {
-      "salaries": "الرواتب والضمان الاجتماعي",
+      "salaries": "الرواتب والضمان",
       "rent_utilities": "الإيجار والمرافق",
       "cloud_telecom": "السحابة والاتصالات",
       "logistics_fuel": "النقل والوقود",
       "inventory_supplies": "المخزون والتوريدات",
-      "marketing_legal": "التسويق والاستشارات القانونية"
+      "marketing_legal": "التسويق والقانونية"
     }
   },
   "settings": {

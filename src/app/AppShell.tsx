@@ -89,7 +89,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             className={cn(
               'flex min-h-10 items-center gap-2.5 rounded-md border-s-2 px-3 py-2 text-sm font-medium transition-colors duration-150',
               active
-                ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]'
+                ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
                 : 'border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]',
             )}
           >
@@ -249,10 +249,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       aria-label={t('roles.switchRole')}
                       className="h-9 gap-1.5 px-2.5 text-xs"
                     >
-                      <Shield
-                        className="h-3.5 w-3.5 text-[var(--accent-primary)]"
-                        aria-hidden="true"
-                      />
+                      <Shield className="h-3.5 w-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
                       <span className="xs:inline hidden sm:inline">{t(`roles.${user.role}`)}</span>
                       <ChevronDown
                         className="h-3.5 w-3.5 text-[var(--text-secondary)]"
@@ -358,7 +355,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               className={cn(
                 'flex min-h-12 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-medium transition-colors',
                 active
-                  ? 'text-[var(--accent-primary)]'
+                  ? 'text-[var(--accent-ink)]'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
               )}
             >

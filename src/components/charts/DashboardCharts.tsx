@@ -119,6 +119,7 @@ export function CashFlowChart({ data }: { data: CashFlowPoint[] }) {
             fill="var(--chart-revenue)"
             radius={[3, 3, 0, 0]}
             maxBarSize={22}
+            isAnimationActive={false}
           />
           <Bar
             dataKey="expenses"
@@ -128,6 +129,7 @@ export function CashFlowChart({ data }: { data: CashFlowPoint[] }) {
             strokeWidth={1}
             radius={[3, 3, 0, 0]}
             maxBarSize={22}
+            isAnimationActive={false}
           />
           <Line
             type="monotone"
@@ -138,6 +140,7 @@ export function CashFlowChart({ data }: { data: CashFlowPoint[] }) {
             strokeDasharray="4 3"
             dot={{ r: 3, fill: 'var(--chart-net)', strokeWidth: 0 }}
             activeDot={{ r: 5 }}
+            isAnimationActive={false}
           />
         </ComposedChart>
       </ResponsiveContainer>
@@ -179,8 +182,13 @@ export function AgingChart({ data }: { data: AgingBucketPoint[] }) {
             type="category"
             dataKey="label"
             orientation={isRtl ? 'right' : 'left'}
-            width={118}
-            tick={{ fontSize: 11, fill: 'var(--text-primary)' }}
+            width={106}
+            tick={{
+              fontSize: 11,
+              fill: 'var(--text-primary)',
+              direction: isRtl ? 'rtl' : 'ltr',
+              textAnchor: 'end',
+            }}
             axisLine={false}
             tickLine={false}
           />
@@ -194,6 +202,7 @@ export function AgingChart({ data }: { data: AgingBucketPoint[] }) {
             name={t('dashboard.kpiOutstanding')}
             radius={isRtl ? [4, 0, 0, 4] : [0, 4, 4, 0]}
             maxBarSize={26}
+            isAnimationActive={false}
           >
             {chartData.map((entry) => (
               <Cell key={entry.bucket} fill={entry.color} />

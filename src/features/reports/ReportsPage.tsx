@@ -183,7 +183,7 @@ export function ReportsPage() {
               <CardDescription>{t('dashboard.cashFlowSubtitle')}</CardDescription>
             </CardHeader>
             <CardContent>
-              <Suspense fallback={<Skeleton className="h-72 w-full" />}>
+              <Suspense fallback={<Skeleton aria-busy="true" className="h-72 w-full" />}>
                 <CashFlowChart data={query.data.cashFlowSeries} />
               </Suspense>
             </CardContent>
@@ -195,7 +195,7 @@ export function ReportsPage() {
                 <CardTitle>{t('reports.expensesChartTitle')}</CardTitle>
               </CardHeader>
               <CardContent>
-                <Suspense fallback={<Skeleton className="h-72 w-full" />}>
+                <Suspense fallback={<Skeleton aria-busy="true" className="h-72 w-full" />}>
                   <ExpenseCategoryChart data={query.data.expensesByCategory} />
                 </Suspense>
               </CardContent>
@@ -206,7 +206,7 @@ export function ReportsPage() {
                 <CardTitle>{t('reports.statusChartTitle')}</CardTitle>
               </CardHeader>
               <CardContent>
-                <Suspense fallback={<Skeleton className="h-72 w-full" />}>
+                <Suspense fallback={<Skeleton aria-busy="true" className="h-72 w-full" />}>
                   <StatusDistributionChart data={query.data.statusDistribution} />
                 </Suspense>
               </CardContent>
@@ -218,7 +218,43 @@ export function ReportsPage() {
               <CardTitle>{t('reports.topCustomersTitle')}</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="overflow-x-auto">
+              {/* Mobile Cards */}
+              <div className="space-y-2.5 md:hidden">
+                {query.data.topCustomers.map((tc) => (
+                  <div
+                    key={tc.customerId}
+                    className="rounded-md border border-[var(--border-default)] p-3"
+                  >
+                    <Link
+                      to="/customers/$customerId"
+                      params={{ customerId: tc.customerId }}
+                      className="block font-medium text-[var(--accent-ink)] hover:underline"
+                    >
+                      {locale === 'ar' ? tc.nameAr : tc.nameEn}
+                    </Link>
+                    <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
+                      <div>
+                        <div className="text-[var(--text-secondary)]">
+                          {t('customers.totalBilled')}
+                        </div>
+                        <JodAmount fils={tc.totalBilledFils} className="font-semibold" />
+                      </div>
+                      <div>
+                        <div className="text-[var(--text-secondary)]">
+                          {t('customers.totalPaid')}
+                        </div>
+                        <JodAmount
+                          fils={tc.paidFils}
+                          className="font-semibold text-[var(--success-text)]"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop/Tablet Table */}
+              <div className="hidden overflow-x-auto md:block">
                 <table className="w-full border-collapse text-sm">
                   <thead className="border-b border-[var(--border-default)] text-xs text-[var(--text-secondary)]">
                     <tr>
@@ -246,7 +282,7 @@ export function ReportsPage() {
                           <Link
                             to="/customers/$customerId"
                             params={{ customerId: tc.customerId }}
-                            className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-primary)] hover:underline"
+                            className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-ink)] hover:underline"
                           >
                             {locale === 'ar' ? tc.nameAr : tc.nameEn}
                           </Link>

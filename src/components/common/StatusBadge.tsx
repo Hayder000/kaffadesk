@@ -5,7 +5,7 @@ import type { InvoiceStatus } from '@/types/domain';
 
 const STATUS_STYLES: Record<InvoiceStatus, string> = {
   paid: 'border-[var(--success-border)] bg-[var(--success-bg)] text-[var(--success-text)]',
-  sent: 'border-blue-200 bg-[var(--accent-soft)] text-[var(--accent-primary)] dark:border-blue-900',
+  sent: 'border-blue-200 bg-[var(--accent-soft)] text-[var(--accent-ink)] dark:border-blue-900',
   draft: 'border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]',
   overdue: 'border-[var(--danger-border)] bg-[var(--danger-bg)] text-[var(--danger-text)]',
   cancelled:

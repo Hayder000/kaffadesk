@@ -142,9 +142,9 @@ export function InvoicesPage() {
       return <ArrowUpDown className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />;
     }
     return activeQuery.sortDir === 'asc' ? (
-      <ArrowUp className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+      <ArrowUp className="h-3.5 w-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
     ) : (
-      <ArrowDown className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+      <ArrowDown className="h-3.5 w-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
     );
   };
 
@@ -193,7 +193,7 @@ export function InvoicesPage() {
           <Link
             to="/invoices/$invoiceId"
             params={{ invoiceId: row.original.id }}
-            className="font-mono-code text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+            className="font-mono-code text-xs font-semibold text-[var(--accent-ink)] hover:underline"
           >
             <bdi dir="ltr">{row.original.invoiceNumber}</bdi>
           </Link>
@@ -218,7 +218,7 @@ export function InvoicesPage() {
             <Link
               to="/customers/$customerId"
               params={{ customerId: row.original.customerId }}
-              className="block truncate font-medium text-[var(--text-primary)] hover:text-[var(--accent-primary)] hover:underline"
+              className="block truncate font-medium text-[var(--text-primary)] hover:text-[var(--accent-ink)] hover:underline"
             >
               {locale === 'ar' ? row.original.customerNameAr : row.original.customerNameEn}
             </Link>
@@ -477,7 +477,7 @@ export function InvoicesPage() {
                 className={cn(
                   'cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-colors',
                   active
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]'
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
                     : 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]',
                 )}
               >
@@ -612,7 +612,7 @@ export function InvoicesPage() {
           aria-live="polite"
           className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--accent-primary)] bg-[var(--accent-soft)] px-3.5 py-2.5 text-xs"
         >
-          <span className="font-semibold text-[var(--accent-primary)]">
+          <span className="font-semibold text-[var(--accent-ink)]">
             {t('invoices.selectedCount', { count: selectedIds.length })}
           </span>
           <div className="flex flex-wrap items-center gap-1.5">
@@ -723,7 +723,7 @@ export function InvoicesPage() {
                         <Link
                           to="/invoices/$invoiceId"
                           params={{ invoiceId: inv.id }}
-                          className="font-mono-code text-sm font-semibold text-[var(--accent-primary)] hover:underline"
+                          className="font-mono-code text-sm font-semibold text-[var(--accent-ink)] hover:underline"
                         >
                           <bdi dir="ltr">{inv.invoiceNumber}</bdi>
                         </Link>

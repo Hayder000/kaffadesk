@@ -62,7 +62,7 @@ export const SelectItem = React.forwardRef<
   >
     <span className="absolute start-2.5 flex h-3.5 w-3.5 items-center justify-center">
       <SelectPrimitive.ItemIndicator>
-        <Check className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+        <Check className="h-4 w-4 text-[var(--accent-ink)]" aria-hidden="true" />
       </SelectPrimitive.ItemIndicator>
     </span>
     <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
